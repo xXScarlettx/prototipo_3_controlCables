@@ -795,7 +795,7 @@ function rDevolver(arg){
     const m=S.maq[code],p=m&&activo(code);
     if((SS&&SS.test&&SS.done===code)||!m||!p||p.estado!=='en_uso'){
       if(SS&&SS.done===code){const pr=Object.values(S.pre).filter(x=>x.maquina===code).sort((a,b)=>(b.creado||0)-(a.creado||0))[0],lg=(document.querySelector('.blogo')||{}).src||'',ck='<svg class="dchk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#22b36b"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        return head('').replace('<h1></h1>','')+`<section class="dvc"><div class="dvl"><div class="dlogo">${lg?`<div class="dlg"><img class="dl1" src="${lg}" alt=""><img class="dl2" src="${lg}" alt="Renta Electric Chile"><i class="dlf"></i></div><i class="dlb"></i>`:''}</div>${ck}<h1 class="dvt">Devolución enviada</h1><span class="dvid mono">${esc(code)} · ${esc(m?m.nombre:'—')}</span></div>
+        return head('').replace('<h1></h1>','')+`<section class="dvc"><div class="dvl">${ck}<h1 class="dvt">Devolución enviada</h1><span class="dvid mono">${esc(code)} · ${esc(m?m.nombre:'—')}</span></div>
         <div class="dvr"><p>Las fotos quedaron guardadas. El encargado las comparará con las de registro y le dará la salida y la confirmación de la ficha.</p>
         <ol class="dvs"><li class="ok"><i></i><div><b>Fotos enviadas</b><small>${fFH(SS.at||Date.now())}</small></div></li><li class="now"><i></i><div><b>Revisión del encargado</b><small>Compara con las fotos de registro</small></div></li><li><i></i><div><b>Salida y ficha confirmada</b><small>${pr&&pr.correo?'Te llega la ficha por correo':'El encargado te entrega la ficha'}</small></div></li></ol>
         ${cli?'':'<a class="btn pri dvbtn" href="#devolver">Volver a la lista</a>'}</div></section>`}
@@ -1092,7 +1092,7 @@ const AVIC='<svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12
 const SEGIC='<svg class="qic" viewBox="0 0 24 24" aria-hidden="true" style="color:#0a2a52"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="#f5b800" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="10.5" width="6" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.3 10.5V9a1.7 1.7 0 0 1 3.4 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 async function darOK(pid,nota){const p=S.pre[pid];if(!p)return;
     await put('prestamos',pid,{...p,estado:'cerrado',resultado:'conforme',nota,revisadoPor:(me&&me.id)||null,revisadoEn:Date.now()});
-    const m=S.maq[p.maquina],f=p.regreso&&p.regreso[p.maquina];if(m&&f)await put('maquinas',m.code,{...m,foto:f.url});toast(`${p.maquina} vuelve a estar disponible`)}
+    const m=S.maq[p.maquina],f=p.regreso&&p.regreso[p.maquina];if(m&&f)await put('maquinas',m.code,{...m,foto:f.url});location.hash='#panel';toast(`${p.maquina} vuelve a estar disponible`)}
 function rEspacio(){const E=S.esp;let GB=Math.min(10,Math.max(1,+S.espGB||1));if(!E&&!S.espCalc)setTimeout(calcEspacio,0);const LIM=GB*1073741824;
   const h=`<div class="head phead"><h1>Avanzado</h1><p class="sum">Espacio en la nube, limpieza de fotos y seguridad del OK</p></div>`;
   if(!E)return h+`<section class="mcard eqbox"><p class="hint" style="margin:0">Calculando el espacio usado…</p></section>`;
@@ -1591,7 +1591,8 @@ document.addEventListener('click',async e=>{
     window.scrollTo(0,0);break}
   case 'ok':{const p=S.pre[pid];if(!p)break;const nota=$('#rnota').value.trim();cerrar();
     if(S.clok&&S.clok.on&&S.clok.hash){const q=popSeg('okq',`${SEGIC}<p>Contraseña para dar el OK</p><p class="pbmail"><span class="mono">${esc(p.maquina)}</span> · ${esc(p.cliente||'')}</p><input id="okpwin" type="password" autocomplete="off" aria-label="Contraseña del OK" style="margin-top:8px"><p class="err" id="okpwerr" role="alert"></p><div class="shf" style="margin-top:10px"><button data-a="segno">Cancelar</button><button class="pri" data-a="okpw">Dar el OK</button></div>`);q.dataset.pid=pid;q.dataset.nota=nota;break}
-    await darOK(pid,nota);break}
+    {const m=S.maq[p.maquina];const q=popSeg('okq',`${AVIC}<p>¿Confirmas que quieres dar el OK?</p><p class="pbmail"><span class="mono">${esc(p.maquina)}</span>${m?' · '+esc(m.nombre):''}${p.cliente?' · '+esc(p.cliente):''}</p><small>El préstamo se cerrará como conforme y el equipo quedará disponible para prestarlo otra vez.</small><div class="shf" style="margin-top:14px"><button data-a="segno">Cancelar</button><button class="pri" data-a="okconf">Sí, dar OK</button></div>`);q.dataset.pid=pid;q.dataset.nota=nota}break}
+  case 'okconf':{const q=$('#okq');if(!q)break;const pid2=q.dataset.pid,nota2=q.dataset.nota||'';q.remove();await darOK(pid2,nota2);break}
   case 'okpw':{const q=$('#okq'),i=$('#okpwin'),er=$('#okpwerr');if(!q||!i)break;if(!i.value){er.textContent='Escribe la contraseña.';i.focus();break}
     if(await hashPw(S.clok.sal,i.value)!==S.clok.hash){er.textContent='Contraseña incorrecta.';i.value='';i.focus();break}
     const pid2=q.dataset.pid,nota2=q.dataset.nota||'';q.remove();await darOK(pid2,nota2);break}
