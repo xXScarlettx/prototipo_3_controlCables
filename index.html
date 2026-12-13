@@ -145,7 +145,7 @@ html.btn-neu .pri:not(.savebar .pri):active{box-shadow:inset 4px 4px 10px light-
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 <header class="top"><a class="brand" href="#panel" aria-label="Control de cables · Renta Electric Chile, ir al inicio"><img class="blogo" src="img/logo-renta-electric.png" alt="Renta Electric Chile" width="217" height="51"><span class="bsep" aria-hidden="true"></span><span class="btit"><b>CONTROL DE CABLES</b><small>Control y trazabilidad de equipos</small></span></a>
-<nav id="nav" aria-label="Secciones"><a href="#panel" data-r="panel">Inicio</a><a href="#devolver" data-r="devolver">Escanear</a><a href="#registro" data-r="registro">Registro</a><a href="#flujo" data-r="flujo">Flujo</a><a href="#perfiles" data-r="perfiles">Perfiles</a><a href="#avanzado" data-r="espacio">Avanzado</a><a href="#entrar" data-r="entrar">Entrar</a></nav><button class="tema" id="ajustes" type="button" data-a="ajustes" aria-label="Apariencia: estilo y colores" title="Apariencia"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15.8" cy="9.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 17.2l5.2-5.6 4.1 4.4 2.3-2.3 5.2 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
+<nav id="nav" aria-label="Secciones"><a href="#inicio" data-r="inicio">Inicio</a><a href="#info" data-r="info">Info</a><a href="#panel" data-r="panel">Inicio</a><a href="#devolver" data-r="devolver">Escanear</a><a href="#registro" data-r="registro">Registro</a><a href="#flujo" data-r="flujo">Flujo</a><a href="#perfiles" data-r="perfiles">Perfiles</a><a href="#avanzado" data-r="espacio">Avanzado</a><a href="#entrar" data-r="entrar">Entrar</a></nav><button class="tema" id="ajustes" type="button" data-a="ajustes" aria-label="Apariencia: estilo y colores" title="Apariencia"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="15.8" cy="9.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.6 17.2l5.2-5.6 4.1 4.4 2.3-2.3 5.2 4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></button></header>
 <div id="intro" aria-hidden="true" title="Toca para entrar"><div class="inw"><div class="inlg"><img id="inimg" alt=""></div><i class="inbar"></i><small>CONTROL DE CABLES</small></div></div>
 <script>(function(){var d=document.getElementById('intro'),l=document.querySelector('.blogo'),im=document.getElementById('inimg');if(!d)return;var enc=false,vista=false;try{enc=Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)});vista=sessionStorage.getItem('cc-intro')==='1';sessionStorage.setItem('cc-intro','1')}catch(e){}if(!enc||vista||/^#(usuario|devolver)/.test(location.hash)){d.parentNode.removeChild(d);return}if(l){im.src=l.src;d.querySelector('.inlg').style.setProperty('--lgm','url("'+l.src+'")')}var fin=function(){if(d&&d.parentNode)d.parentNode.removeChild(d);d=null};d.addEventListener('click',fin);setTimeout(fin,3400)})();</script>
 <div id="banner" class="banner" role="status" hidden></div>
@@ -351,6 +351,18 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .prnota li{padding-left:18px;position:relative}.prnota li::before{content:"";position:absolute;left:2px;top:6px;width:8px;height:8px;border-radius:50%;background:#b3b3b3}
 .prnota li.on::before{background:#22b36b}.prnota li.gen{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}.prnota li.gen::before{display:none}.prnota b{color:var(--ink)}
 .prol{min-height:34px;padding:0 12px;font-size:13px;border-radius:999px}.prol.on{background:#0a2a52!important;color:#fff!important;border-color:#0a2a52!important;box-shadow:inset 0 -2px 0 #f5b800}
+.lan{max-width:440px;margin:4vh auto 0;text-align:center}.lanlg{margin:0 auto 4px}.lansub{margin:0 0 22px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.lanb{display:grid;gap:12px}.lbt{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;text-align:left;transition:transform .15s,border-color .15s}
+.lbt:hover{border-color:#f5b800;transform:translateY(-1px)}.lbt svg{width:28px;height:28px;flex:none;color:#0a2a52}html.oscuro .lbt svg{color:#f5b800}.lbt span{display:flex;flex-direction:column}.lbt b{font-size:18px}.lbt small{font-size:13px;color:var(--mute)}
+.lbt.pri{background:#f5b800;border-color:#f5b800;color:#0a2a52}.lbt.pri small{color:#5c4600}.lbt.pri svg{color:#0a2a52!important}.lanft{margin-top:22px;font-size:12px;color:var(--mute)}
+.pubnote{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:light-dark(#fff8e1,#241e0c);border:1px dashed #d9a400;font-size:14px;color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.pc{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none}.pc:hover{border-color:#f5b800}
+.pci{position:relative;aspect-ratio:16/10;background:light-dark(#eef1f5,#14233b);display:flex;align-items:center;justify-content:center}.pci img{width:100%;height:100%;object-fit:cover}.pci svg{width:46%;height:60%;color:var(--mute)}
+.pct{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;background:#fff;color:#0a2a52;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}.pct i{width:8px;height:8px;border-radius:50%;background:#888}
+.pc.s-ok .pct i{background:#22b36b}.pc.s-use .pct i{background:#f5b800}.pc.s-bad .pct i{background:#e24b4a}.pc.s-off .pct i{background:#555}
+.pcb{padding:10px 14px 14px;display:flex;flex-direction:column;gap:2px}.pcb .mono{font-size:12px;color:var(--mute)}.pcb b{font-size:16px}.pcb small{font-size:13px;color:var(--mute)}
+.peq{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;align-items:start}.peqi{border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:light-dark(#eef1f5,#14233b);display:flex;align-items:center;justify-content:center}.peqi img{width:100%;height:100%;object-fit:cover}.peqi svg{width:60%;height:60%;color:var(--mute)}
+.pcab{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.pcab .chip{font-family:var(--mono,monospace);font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;background:light-dark(#fff4d1,#2a2410);color:light-dark(#6b4e00,#f5d36b);border:1px solid light-dark(#f2d98a,#4a3d14)}.plog{margin-top:14px}@media(max-width:640px){.peq{grid-template-columns:1fr}}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -440,7 +452,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const PUB='/storage/v1/object/public/fotos/',FIRM={},LOC={};
 const okUrl=u=>{if(!(typeof u==='string'&&/^(\/_blob\/|data:image\/|blob:|https:\/\/)/.test(u)))return '';if(u.includes(PUB))return FIRM[u]||LOC[u]||'';return u};
 let firmando=false;
-async function firmar(){if(!sb||!staff()||portal||firmando)return;const us=new Set();(function w(o){if(typeof o==='string'){if(o.includes(PUB)&&!FIRM[o])us.add(o)}else if(o&&typeof o==='object')for(const k in o)w(o[k])})([S.maq,S.pre]);
+async function firmar(){if(!sb||portal||firmando)return;const us=new Set();(function w(o){if(typeof o==='string'){if(o.includes(PUB)&&!FIRM[o])us.add(o)}else if(o&&typeof o==='object')for(const k in o)w(o[k])})([S.maq,S.pre]);
   if(!us.size)return;firmando=true;try{const L=[...us],paths=L.map(u=>decodeURIComponent(u.split(PUB)[1].split('?')[0]));for(let i=0;i<paths.length;i+=100){const r=await sb.storage.from('fotos').createSignedUrls(paths.slice(i,i+100),6*3600);if(r.error)throw r.error;r.data.forEach((d,k)=>{if(d&&d.signedUrl)FIRM[L[i+k]]=d.signedUrl})}}catch(e){console.warn('firmar',e)}firmando=false;render()}
 setInterval(()=>{for(const k in FIRM)delete FIRM[k];firmar()},5*3600*1000);
 const okAv=u=>typeof u==='string'&&/^(\/|data:image\/|https:\/\/)/.test(u)?u:'';
@@ -522,10 +534,10 @@ function hojaSvg(m){
   return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
 }
 
-function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(rol!==null&&!staff())return['entrar'];if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
+function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
 function render(){
   const[r,arg]=ruta();
-  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r));a.hidden=!staff()?a.dataset.r!=='entrar':(a.dataset.r==='flujo'||(rol!=='encargado'&&['perfiles','espacio'].includes(a.dataset.r)));if(a.dataset.r==='entrar')a.textContent=staff()?'Cuenta':'Entrar'});
+  document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r==='pubesc'||r==='pubeq'?'devolver':r));a.hidden=!staff()?!['inicio','info','devolver','entrar'].includes(a.dataset.r):(['flujo','inicio','info'].includes(a.dataset.r)||(rol!=='encargado'&&['perfiles','espacio'].includes(a.dataset.r)));if(a.dataset.r==='entrar')a.textContent=staff()?'Cuenta':'Entrar'});
   $('#app').classList.toggle('solo',r!=='panel');$('#app').classList.toggle('ancho',r==='registro');
   $('#fab').hidden=r!=='panel';if(r!=='panel')S.sel=null;{const fd=$('#fabdel'),fb=$('#fdb'),fh=$('#fdhint'),fa=$('#fab'),n=S.sel?S.sel.size:0,bj=S.filtro==='baja';if(fd){fd.hidden=r!=='panel';fd.classList.toggle('on',!!S.sel);fd.setAttribute('aria-label',S.sel?(n?`${bj?'Eliminar':'Dar de baja'} ${n} ${n===1?'equipo':'equipos'}`:'Salir de la selección'):'Seleccionar equipos para dar de baja o eliminar')}if(fb){fb.hidden=!n;fb.textContent=n}if(fh){fh.hidden=!(S.sel&&!n&&r==='panel');fh.textContent=bj?'Marca los equipos a eliminar':'Marca los equipos'}if(fa&&r==='panel'){fa.textContent=S.sel?'×':'+';fa.dataset.a=S.sel?'selcan':'nueva';fa.classList.toggle('fabx',!!S.sel);fa.setAttribute('aria-label',S.sel?'Salir de la selección':'Nuevo equipo')}}
   if(r==='panel'&&rol!==null)rSide();
@@ -533,11 +545,42 @@ function render(){
   if(ae&&$('#main').contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return;
   if(!$('#ov').hidden&&SS&&SS.kind==='sal')return;
   if(r==='entrar'){$('#main').innerHTML=rEntrar();return}
+  if(r==='inicio'){$('#main').innerHTML=rInicio();return}
+  if(['info','pubesc','pubeq'].includes(r)){$('#main').innerHTML=!S.ready?'<p class="load">Cargando…</p>':r==='info'?rInfo():r==='pubesc'?rPubEsc():rPubEq(arg);return}
   if(!S.ready||rol===null){$('#main').innerHTML='<p class="load">Cargando…</p>';return}
   $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
   if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda. Usa los botones amarillos para autocompletar fotos y datos.</span></div><button data-a="demooff">Salir</button>${tktsPrueba().length?`<div class="demot"><span>Tickets de prueba</span>${tktsPrueba().map(p=>`<button data-a="democli" data-c="${esc(p.maquina)}"><b class="mono">${esc(p.maquina)}</b><i class="mono">${esc(p.codigo)}</i><small>Devolver como cliente →</small></button>`).join('')}</div>`:''}</div>`);
   if((r==='devolver'||r==='equipo')&&S.foco!==location.hash){const f=$('.cap.foco');if(f){S.foco=location.hash;f.scrollIntoView({block:'center'})}}
 }
+async function cargarPub(){if(!sb||staff())return;const r=await sb.rpc('vista_publica');if(r.error){console.warn('vista_publica',r.error);return}const d=r.data||{};
+  S.maq=Object.fromEntries((d.maq||[]).map(x=>[x.code,DB2M(x)]));S.pre=Object.fromEntries((d.pre||[]).map(x=>[x.id,{...x,cliente:'',salida:{},regreso:{},envios:{}}]));firmar()}
+const ICQR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function logoAnim(){const lg=(document.querySelector('.blogo')||{}).src||'';return lg?`<div class="dlogo lanlg"><div class="dlg"><img class="dl1" src="${lg}" alt=""><img class="dl2" src="${lg}" alt="Renta Electric Chile"><i class="dlf"></i></div><i class="dlb"></i></div>`:''}
+function rInicio(){return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
+  <nav class="lanb" aria-label="Opciones de entrada">
+  <a class="lbt" href="#info"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Info</b><small>Ver equipos y su estado</small></span></a>
+  <a class="lbt pri" href="#devolver">${ICQR}<span><b>Escanear</b><small>Prestar o recibir un equipo</small></span></a>
+  <a class="lbt" href="#entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Entrar</b><small>Encargado o bodeguero</small></span></a>
+  </nav><p class="lanft">Renta Electric Chile</p></section>`}
+function pubCard(m){const e=est(m),p=activo(m.code),f=okUrl(m.foto);
+  return `<a class="pc s-${e.c}" href="#equipo-${esc(m.code)}"><div class="pci">${f?`<img src="${esc(f)}" alt="" loading="lazy">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pct"><i></i>${esc(e.t)}</span></div>
+  <div class="pcb"><span class="mono">${esc(m.code)}</span><b>${esc(m.nombre)}</b>${p&&p.estado!=='cerrado'?`<small>Devolución: ${fF(p.devolucion)}</small>`:'<small>&nbsp;</small>'}</div></a>`}
+function rInfo(){const ms=Object.values(S.maq).filter(m=>vivo(m)&&!m.baja).sort((a,b)=>a.n-b.n);const cnt=k=>ms.filter(m=>est(m).k===k).length;
+  return `<div class="head phead"><h1>Equipos</h1><p class="sum">${cnt('libre')} disponibles · ${cnt('uso')+cnt('rev')} en uso · ${cnt('prob')} con problema</p></div>
+  <p class="pubnote">Vista sin cuenta: solo equipos y su estado. Para prestar o recibir, <a href="#entrar">entra con tu cuenta</a>.</p>
+  ${ms.length?`<div class="pgrid">${ms.map(pubCard).join('')}</div>`:'<p class="empty1">Aún no hay equipos.</p>'}`}
+function rPubEsc(){return `<div class="head phead"><h1>Escanear equipo</h1><p class="sum">Para ver su estado, prestarlo o recibirlo</p></div><section class="stage"><p class="stt" style="font-size:22px">Código de la máquina</p><p class="hint">Está en la etiqueta de la máquina, debajo de su QR (por ejemplo M004).</p>
+  <input id="mcod" class="pcod" placeholder="M004" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" aria-label="Código de la máquina">
+  <div id="merr" aria-live="polite"></div><button class="pri big" data-a="mir">Continuar</button>
+  <p class="hint" style="margin:6px 0 0">o, sin escribir nada:</p>${VISOR}<button class="big" data-a="escini">Escanear el QR de un cable</button></section>`}
+function rPubEq(arg){const code=(arg||'').split('-C')[0],m=S.maq[code];
+  if(!m||!vivo(m))return `<div class="head"><h1>Equipo no encontrado</h1></div><section class="stage"><p class="hint">No hay un equipo con el código <b class="mono">${esc(code)}</b>. Revisa la etiqueta y vuelve a intentarlo.</p><a class="btn pri big" href="#devolver">Escanear otro</a></section>`;
+  const e=est(m),p=activo(code),f=okUrl(m.foto),cab=(m.cables||[]).map(c=>`<span class="chip">${esc(c.code.split('-').pop())}</span>`).join('');
+  return `<a class="back" href="#info">← Ver todos los equipos</a><div class="head"><h1>${esc(m.nombre)}</h1></div>
+  <section class="mcard peq"><div class="peqi">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}</div>
+  <dl class="ddl"><div><dt>Código</dt><dd class="mono">${esc(code)}</dd></div><div><dt>Estado</dt><dd><span class="tag ${e.c}">${esc(e.t)}</span></dd></div>${p&&p.estado!=='cerrado'?`<div><dt>Entregado</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div>`:''}</dl>
+  ${cab?`<div class="pcab">${cab}</div>`:''}</section>
+  <section class="stage plog"><p class="stt">¿Vas a ${e.k==='libre'?'prestar':'recibir'} este equipo?</p><p class="hint">Entra con tu cuenta de encargado o bodeguero para continuar.</p><button class="pri big" data-a="pubent" data-c="${esc(code)}">Entrar para continuar</button></section>`}
 function rSide(){
   const ms=Object.values(S.maq).filter(vivo);const av=me&&okAv(me.avatarUrl);
   $('#side').innerHTML=`<div class="who"><button class="av avb" data-a="avmenu" aria-label="Cambiar tu foto">${av?`<img src="${esc(av)}" alt="">`:'E'}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button><div><b>${esc((me&&me.name)||'Encargado')}</b><small>${rol==='bodeguero'?'Bodeguero':'Encargado'}</small></div></div>
@@ -1358,6 +1401,7 @@ document.addEventListener('click',async e=>{
     if(a==='signup'&&!r.data.session){le.style.color='var(--ok)';le.textContent='Te enviamos un correo para confirmar la cuenta. Ábrelo y después entra aquí.';b.textContent='Crear cuenta nueva'}break}
   case 'salir':{await sb.auth.signOut({scope:'local'});location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
+  case 'pubent':{try{sessionStorage.setItem('cc-volver','#equipo-'+c)}catch(x){}location.hash='#entrar';break}
   case 'mir':{const v=(($('#mcod')||{}).value||'').toUpperCase().replace(/\s+/g,''),me_=$('#merr');if(!/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(v)){if(me_)me_.innerHTML='<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">Escribe el código tal como aparece en la etiqueta, por ejemplo M001.</p>';break}location.hash='equipo-'+v;break}
   case 'escini':{const ok=c=>/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(c);abrirScanner({texto:'Escanea el QR de un cable del equipo',onCode:c=>ok(c)?{ok:true,msg:'✓ '+c}:{ok:false,msg:'Ese QR no es de esta plataforma.'},listo:c=>{location.hash='equipo-'+c},fallback:msg=>{toast(msg);S.scanIni=true;const cam=$('#cam');cam.value='';cam.click()}});break}
   case 'salnuevas':{if(!SS||SS.kind!=='sal')break;SS.fotos={};SS.stage={k:'inicio'};const r=$('#salref');if(r)r.remove();const f=$('#sh .fotos');if(f){f.hidden=false;f.innerHTML=bloqueFotos()}break}
@@ -1515,11 +1559,11 @@ async function aplicarSesion(s){
   if(s){const u=await sb.auth.getUser();if(u.error&&(u.error.status===403||/session/i.test(u.error.message||''))){await sb.auth.signOut({scope:'local'});toast('Tu sesión se cerró. Vuelve a entrar con tu correo.');s=null}}
   if(s){const r=await sb.rpc('reclamar_encargado');if(r.data===true)rol='encargado';else{const r2=await sb.rpc('es_bodeguero');rol=r2.data===true?'bodeguero':'cliente'}me={id:s.user.id,name:s.user.email,avatarUrl:(s.user.user_metadata&&s.user.user_metadata.avatar)||''}}
   else{rol='cliente';me=null;S.maq={};S.pre={};canal&&sb.removeChannel(canal);canal=null}
-  S.ready=!staff();
-  if(staff()){suscribir();await cargarTodo()}
+  S.ready=false;
+  if(staff()){suscribir();await cargarTodo();let v='';try{v=sessionStorage.getItem('cc-volver')||'';sessionStorage.removeItem('cc-volver')}catch(x){}if(v)location.hash=v}else{render();await cargarPub();S.ready=true}
   render();intentarPortal();
 }
-function modoLocal(){S.local=true;S.ready=true;rol=/[?&]rol=bodeguero/.test(location.search)?'bodeguero':'encargado';if(!me)me={id:'local',name:'Encargado',avatarUrl:lsGet('av')||''};banner('Modo de prueba: falta conectar Supabase, así que los datos se pierden al cerrar la pestaña.');render()}
+function modoLocal(){S.local=true;S.ready=true;rol=/[?&]rol=bodeguero/.test(location.search)?'bodeguero':/[?&]rol=publico/.test(location.search)?'cliente':'encargado';if(!me)me={id:'local',name:'Encargado',avatarUrl:lsGet('av')||''};banner('Modo de prueba: falta conectar Supabase, así que los datos se pierden al cerrar la pestaña.');render()}
 async function init(){
   render();
   if(typeof supabase==='undefined'||SUPABASE_URL.startsWith('__')){modoLocal();return}
