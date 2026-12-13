@@ -462,7 +462,7 @@ const S={maq:{},pre:{},pol:'',cor:{lista:[],remitente:'',nombre:'Control de cabl
 const SUPABASE_URL='https://gknudrrnuyblqtlpknqq.supabase.co',SUPABASE_KEY='sb_publishable_cZNdRpG0VxpsFrmyjIFwyQ_hSgwYrHe';
 let sb=null,portal=null,me=null,SS=null,capIdx=-1,rol=null;
 const staff=()=>rol==='encargado'||rol==='bodeguero';
-const libre=()=>{try{return sessionStorage.getItem('cc-libre')==='1'}catch(x){return false}};
+const libre=()=>{if(/^#(equipo|devolver|usuario)-/.test(location.hash)){try{sessionStorage.setItem('cc-libre','1')}catch(x){}return true}try{return sessionStorage.getItem('cc-libre')==='1'}catch(x){return false}};
 const cliVista=()=>!staff();
 const dl={save:async({filename,data})=>{const bl=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.svg')?'image/svg+xml':'application/octet-stream'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}};
 const BASE=location.origin+location.pathname;
