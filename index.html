@@ -34,6 +34,8 @@ body.confab #ajustes.tema{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 13
 #nav[hidden]{display:none!important}
 
 @media(max-width:760px){#side .fil,#side .lbl{display:none!important}#app>.volver{grid-column:1/-1;margin:0}}
+
+#ajustes{display:none!important}
 </style>
 <script>function ccBoton(v){var h=document.documentElement,st=h.style;st.removeProperty('--btn');st.removeProperty('--btnk');st.removeProperty('--btnb');h.classList.remove('btn-borde');if(!v||!v.c)return;
   var c=v.c.replace('#',''),r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16),L=(0.2126*r+0.7152*g+0.0722*b)/255;
@@ -543,7 +545,7 @@ function hojaSvg(m){
   return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
 }
 
-function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(h==='inicio')return['inicio'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
+function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(h==='inicio')return['inicio'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('equipo')&&staff()&&/-(C\d+|G)$/.test(rest)){const bc=rest.split('-')[0],pp=S.maq[bc]&&activo(bc);if(pp&&pp.estado==='en_uso')return['devolver',rest]}if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
 function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r==='pubesc'||r==='pubeq'?'devolver':r));a.hidden=!staff()||['flujo','inicio','info','panel','devolver','entrar'].includes(a.dataset.r)||(rol!=='encargado'&&['perfiles','espacio'].includes(a.dataset.r));if(a.dataset.r==='entrar')a.textContent=staff()?'Cuenta':'Entrar'});
