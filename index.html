@@ -128,7 +128,7 @@ html.vidrio .eqbox .ret{box-shadow:none}.eqtop .ret{margin:0}.eqtop .facts{margi
 html.vfoto .head h1,html.vfoto .head a{text-shadow:0 2px 10px rgba(0,0,0,.75)}
 html.vidrio .eqbox{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html.vidrio .regcor{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.vidrio .regcor .mtab .ml{color:var(--ink)}
-html.vidrio .sh .shf{background:transparent!important;backdrop-filter:none;border-top-color:light-dark(rgba(10,42,82,.12),rgba(255,255,255,.12))}
+html.vidrio .sh .shf{background:light-dark(rgba(255,255,255,.82),rgba(10,20,40,.86))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top-color:light-dark(rgba(10,42,82,.12),rgba(255,255,255,.12))}
 .estg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 .mini.vid{background:radial-gradient(60% 80% at 15% 20%,#3a6fc0 0,transparent 70%),radial-gradient(50% 70% at 90% 30%,#b8901d 0,transparent 70%),#0b1a33}.mini.vid .msd,.mini.vid .mcd{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
 .sec2{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 4px}
@@ -265,7 +265,8 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .qov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;animation:qfade .2s}
 .qbox{background:var(--card);border-radius:18px;padding:20px;width:100%;max-width:360px;text-align:center;animation:qpop .35s ease-out}
 .qic{animation:qwig .5s .3s 2}
-@keyframes qfade{from{opacity:0}to{opacity:1}}@keyframes qpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}@keyframes qwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}.qbox p{margin:6px 0 4px;font-size:17px;font-weight:600}.qbox small{color:var(--mute);font-size:13px;display:block}.qbox .shf{flex-wrap:nowrap;background:transparent!important;position:static;padding:14px 0 0;backdrop-filter:none}.qbox .shf>*{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2}.qic{width:44px;height:44px;color:var(--ink)}
+@keyframes qfade{from{opacity:0}to{opacity:1}}@keyframes qpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}@keyframes qwig{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}.qbox p{margin:6px 0 4px;font-size:17px;font-weight:600}.qbox small{color:var(--mute);font-size:13px;display:block}.qbox .shf{flex-wrap:nowrap;background:transparent!important;position:static;padding:14px 0 0;backdrop-filter:none}.qbox .dlbtns{flex-direction:column}.qbox .dlbtns>*{flex:none;width:100%;text-align:center}
+.qbox .shf>*{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2}.qic{width:44px;height:44px;color:var(--ink)}
 @keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.qbox,.qov,.qic{animation:none}}
 .plock{max-width:440px;margin:24px auto}.plic{width:44px;height:44px;color:var(--ink)}.prow{display:flex;gap:8px;width:100%;margin-top:10px}.prow input{flex:1;min-width:0}
 .pacc{width:130px;text-align:right}.pbqb{color:var(--bad)}.pbqd td{color:var(--mute)}.pbic{color:var(--bad)}.pbmail{font-size:15px!important;font-weight:500;margin:0 0 6px!important;word-break:break-all;color:var(--ink)}.pbqok{background:var(--bad)!important;border-color:var(--bad)!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -490,7 +491,16 @@ let sb=null,portal=null,me=null,SS=null,capIdx=-1,rol=null;
 const staff=()=>rol==='encargado'||rol==='bodeguero';
 const libre=()=>{if(/^#(equipo|devolver|usuario)-/.test(location.hash)){try{sessionStorage.setItem('cc-libre','1')}catch(x){}return true}try{return sessionStorage.getItem('cc-libre')==='1'}catch(x){return false}};
 const cliVista=()=>!staff();
-const dl={save:async({filename,data})=>{const bl=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.svg')?'image/svg+xml':'application/octet-stream'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}};
+const esMovil=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+let DLF=null;
+function bajarArchivo(u,filename){const a=document.createElement('a');a.href=u;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+const dl={save:async({filename,data})=>{const tipo=filename.endsWith('.svg')?'image/svg+xml':filename.endsWith('.pdf')?'application/pdf':'application/octet-stream',bl=data instanceof Blob?data:new Blob([data],{type:tipo});
+  if(!esMovil()){const u=URL.createObjectURL(bl);bajarArchivo(u,filename);setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}
+  if(DLF&&DLF.u){try{URL.revokeObjectURL(DLF.u)}catch(x){}}
+  const u=URL.createObjectURL(bl);let fi=null;try{fi=new File([bl],filename,{type:bl.type||tipo})}catch(x){}
+  const comp=!!(fi&&navigator.canShare&&navigator.canShare({files:[fi]}));DLF={u,filename,fi};
+  popSeg('dlq',`<svg class="qic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.8h8.2L19 7.6v13.6H6z" fill="#fff" stroke="#0a2a52" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 2.8v5h5" fill="none" stroke="#0a2a52" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 10.5v6.2m-2.8-2.6 2.8 2.8 2.8-2.8" fill="none" stroke="#f5b800" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Tu PDF está listo</p><small class="mono" style="word-break:break-all">${esc(filename)}</small><div class="shf dlbtns"><button class="pri" data-a="dlbajar">Descargar</button>${comp?'<button data-a="dlcomp">Compartir o guardar en…</button>':''}<a class="btn" href="${u}" target="_blank" rel="noopener">Abrir</a></div><button class="gh" data-a="segno" style="margin-top:8px">Cerrar</button>`);
+  return{status:'listo'}}};
 const BASE=location.origin+location.pathname;
 const esCel=()=>matchMedia('(max-width:760px),(pointer:coarse)').matches;
 const enUso=c=>{const p=activo(c);return !!(p&&p.estado==='en_uso')};
@@ -1486,7 +1496,7 @@ document.addEventListener('click',async e=>{
     if(!F.its.some(x=>x.code===v)){SS.stage={...SS.stage,msg:`El código ${v} no es de una etiqueta de este equipo.`};pintarEtapa();break}
     guardarFoto(v,SS.stage.pend,true,null);break}
   case 'pdf':{const p=S.pre[pid],st=$('#pdfmsg');if(!p||S.pdfOcupado)break;S.pdfOcupado=true;b.textContent='Armando el PDF…';if(st)st.textContent='';
-    try{const blob=await pdfPrestamo(pid);if(!dl)throw new Error('Esta vista no permite descargar archivos.');await dl.save({filename:`ficha-${p.maquina}-${p.entrega}.pdf`,data:blob});toast('Ficha descargada')}
+    try{const blob=await pdfPrestamo(pid);if(!dl)throw new Error('Esta vista no permite descargar archivos.');const rr=await dl.save({filename:`ficha-${p.maquina}-${p.entrega}.pdf`,data:blob});if(rr.status==='saved')toast('Ficha descargada')}
     catch(er){if(!er||er.code!=='declined'){const t=$('#pdfmsg');if(t)t.textContent=(er&&er.message)||'No se pudo crear el PDF.'}}
     S.pdfOcupado=false;if(b.isConnected)b.textContent='Descargar ficha PDF';break}
   case 'copiar':{const l=b.dataset.l,inp=b.previousElementSibling;try{await navigator.clipboard.writeText(l);toast(l.startsWith('http')?'Link copiado':'Copiado')}catch(er){if(inp){inp.focus();inp.select()}toast('Mantén presionado el link para copiarlo')}break}
@@ -1503,7 +1513,9 @@ document.addEventListener('click',async e=>{
     const n=Object.values(S.maq).reduce((x,m)=>Math.max(x,m.n||0),S.ultN||0)+1,code='M'+String(n).padStart(3,'0');
     const cables=[1,2,3,4,5,6].map(k=>({code:code+'-C'+k,nombre:'Cable '+k,desc:''}));cerrar();
     if(await put('maquinas',code,{code,n,nombre:nom,cables,datos:{},ref:{},baja:false,creada:Date.now(),creadaPor:(me&&me.id)||null})){location.hash='equipo-'+code;toast(code+' creado: ingresa sus fotos y datos')}break}
-  case 'desc':{const m=S.maq[c];if(!m||!dl)break;const t0=b.textContent;b.textContent='Armando el PDF…';b.disabled=true;try{const bl=await pdfEtiquetas(m);await dl.save({filename:`etiquetas-${m.code}.pdf`,data:bl});toast('Etiquetas descargadas en PDF')}catch(er){if(!er||er.code!=='declined'){const d=$('#derr');if(d)d.textContent=(er&&er.message)||'No se pudo descargar.'}}b.textContent=t0;b.disabled=false;break}
+  case 'dlbajar':{if(!DLF)break;bajarArchivo(DLF.u,DLF.filename);const q=$('#dlq');if(q)q.remove();toast('Descargando… búscalo en Descargas o en Archivos');break}
+  case 'dlcomp':{if(!DLF||!DLF.fi)break;try{await navigator.share({files:[DLF.fi],title:DLF.filename});const q=$('#dlq');if(q)q.remove()}catch(er){if(!er||er.name!=='AbortError')toast('No se pudo compartir. Prueba con Descargar o Abrir.')}break}
+  case 'desc':{const m=S.maq[c];if(!m||!dl)break;const t0=b.textContent;b.textContent='Armando el PDF…';b.disabled=true;try{const bl=await pdfEtiquetas(m);const rr=await dl.save({filename:`etiquetas-${m.code}.pdf`,data:bl});if(rr.status==='saved')toast('Etiquetas descargadas en PDF')}catch(er){if(!er||er.code!=='declined'){const d=$('#derr');if(d)d.textContent=(er&&er.message)||'No se pudo descargar.'}}b.textContent=t0;b.disabled=false;break}
   case 'entregar':{if(!SS)break;const cli=$('#fcli').value.trim(),en=$('#fent').value,dv=$('#fdev').value,er=[];
     if(!cli)er.push('Escribe quién recibe el equipo.');if(!en||!dv)er.push('Completa las dos fechas.');else if(dv<en)er.push('La devolución no puede ser antes de la entrega.');
     const FS=fotosDe(),falta=FS.its.filter(x=>!FS.fotos[x.code]);if(falta.length)er.push('Falta la foto de: '+falta.map(x=>x.nombre).join(', ')+'.');
