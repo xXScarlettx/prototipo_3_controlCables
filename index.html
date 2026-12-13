@@ -689,7 +689,7 @@ function fotosDe(){
   return{m,its:fotoItems(m).map((x,k)=>({...x,n:esG(x.code)?'G':k?k:'M'})),fotos:SS.kind==='ficha'?(m.ref||{}):(SS.fotos||{})};
 }
 const scopeFotos=()=>SS&&SS.kind==='sal'?'#sh':'#main';
-const ALT=c=>`<button class="gh" data-a="sacar" data-c="${esc(c)}" style="font-size:14px">¿No funciona el escáner? Sacar foto con la cámara</button>`;
+const ALT=c=>'';
 function etapa(){
   const F=fotosDe();if(!F)return '';const{its,fotos}=F,st=SS.stage,c=its.find(x=>x.code===st.code),pend=its.filter(x=>!fotos[x.code]),sig=pend[0],soloCables=false;
   const fin=SS.kind==='reg'?'Ya puedes enviar la devolución.':SS.kind==='sal'?'Ya puedes confirmar la entrega.':'El equipo ya se puede prestar.';
