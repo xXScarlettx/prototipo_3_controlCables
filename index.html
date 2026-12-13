@@ -569,7 +569,7 @@ function sDetalle(code){const m=S.maq[code];if(!m)return;const e=est(m),d=m.dato
   abrir(`<div class="shh"><h2>Detalles del equipo</h2>${X}</div>
   <div class="dtop">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<div><p class="code">${C}</p><h3>${esc(m.nombre)}</h3><span class="dst s-${e.c}"><span class="fd fd-${({ficha:'prob',rev:'uso'})[e.k]||e.k}"></span>${e.t}</span></div></div>
   <h4 class="dsec">Datos</h4><dl class="ddl">${fila('Marca',esc(d.marca||''))}${fila('Modelo',esc(d.modelo||''))}${fila('N° de serie',esc(d.serie||''))}${fila('Ubicación',esc(d.ubicacion||''))}${fila('Notas',esc(d.notas||''))}${(d.marca||d.modelo||d.serie||d.ubicacion||d.notas)?'':'<p class="hint">Aún no tiene datos. Complétalos en la ficha.</p>'}</dl>
-  ${e.p?`<h4 class="dsec">Préstamo actual</h4><dl class="ddl">${fila('Cliente',esc(e.p.cliente))}${fila('Correo',esc(e.p.correo||''))}${fila('Entregada',fF(e.p.entrega))}${fila('Devolución',fF(e.p.devolucion))}${e.p.codigo&&e.p.estado==='en_uso'?fila('Código',`<span class="mono">${esc(e.p.codigo)}</span>`):''}</dl>`:''}
+  ${e.p?`<h4 class="dsec">Préstamo actual</h4><dl class="ddl">${fila('Cliente',esc(e.p.cliente))}${fila('Entregada',fF(e.p.entrega))}${fila('Devolución',fF(e.p.devolucion))}${false&&e.p.codigo&&e.p.estado==='en_uso'?fila('Código',`<span class="mono">${esc(e.p.codigo)}</span>`):''}</dl>`:''}
   <h4 class="dsec">Cables</h4><ul class="dcab">${cab||'<li class="hint">Sin cables registrados.</li>'}</ul>
   <h4 class="dsec">Historial</h4><p class="hint" style="margin:0">${hist.length?`${pl(hist.length,'préstamo','préstamos')} · último a ${esc(hist[0].cliente)} el ${fF(hist[0].entrega)}`:'Todavía no se ha prestado.'}</p>
   <div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="dficha" data-c="${C}">Abrir ficha completa</button></div>`,'Detalles de '+m.nombre)}
@@ -579,7 +579,7 @@ async function borrarEquipo(m){return await put('maquinas',m.code,{...m,baja:tru
 function card(m){
   const e=est(m),p=e.p,f=okUrl(m.ref&&m.ref[m.code]&&m.ref[m.code].url)||okUrl(m.foto),C=esc(m.code);let info='',a='';
   if(p){let v=fF(p.devolucion);if(e.k==='uso')v+=e.d===0?' · hoy':` · en ${pl(e.d,'día','días')}`;if(e.k==='prob'&&p.estado==='en_uso')v+=` · ${pl(-e.d,'día','días')} de atraso`;
-    info=`<dl><div><dt>Cliente</dt><dd>${esc(p.cliente)}</dd></div><div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${v}</dd></div>${p.estado==='en_uso'&&p.codigo?`<div><dt>Código</dt><dd class="mono">${esc(p.codigo)}</dd></div>`:''}</dl>`}
+    info=`<dl><div><dt>Cliente</dt><dd>${esc(p.cliente)}</dd></div><div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${v}</dd></div>${false&&p.estado==='en_uso'&&p.codigo?`<div><dt>Código</dt><dd class="mono">${esc(p.codigo)}</dd></div>`:''}</dl>`}
   if(e.k==='ficha')a=`<a class="btn pri" href="#equipo-${C}">Completar ficha</a>`;
   else if(e.k==='libre')a=`<button class="pri" data-a="prestar" data-c="${C}">Prestar</button><button data-a="etq" data-c="${C}">Etiquetas</button>`;
   else if(e.k==='rev')a=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
