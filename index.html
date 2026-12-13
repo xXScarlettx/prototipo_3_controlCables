@@ -462,6 +462,7 @@ const S={maq:{},pre:{},pol:'',cor:{lista:[],remitente:'',nombre:'Control de cabl
 const SUPABASE_URL='https://gknudrrnuyblqtlpknqq.supabase.co',SUPABASE_KEY='sb_publishable_cZNdRpG0VxpsFrmyjIFwyQ_hSgwYrHe';
 let sb=null,portal=null,me=null,SS=null,capIdx=-1,rol=null;
 const staff=()=>rol==='encargado'||rol==='bodeguero';
+const libre=()=>{try{return sessionStorage.getItem('cc-libre')==='1'}catch(x){return false}};
 const cliVista=()=>!staff();
 const dl={save:async({filename,data})=>{const bl=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.svg')?'image/svg+xml':'application/octet-stream'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);return{status:'saved'}}};
 const BASE=location.origin+location.pathname;
@@ -558,8 +559,8 @@ const ICQR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 
 function logoAnim(){const lg=(document.querySelector('.blogo')||{}).src||'';return lg?`<div class="dlogo lanlg"><div class="dlg"><img class="dl1" src="${lg}" alt=""><img class="dl2" src="${lg}" alt="Renta Electric Chile"><i class="dlf"></i></div><i class="dlb"></i></div>`:''}
 function rInicio(){return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
   <nav class="lanb" aria-label="Opciones de entrada">
-  <a class="lbt" href="#info"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Info</b><small>Ver equipos y su estado</small></span></a>
-  <a class="lbt pri" href="#devolver">${ICQR}<span><b>Escanear</b><small>Prestar o recibir un equipo</small></span></a>
+  <a class="lbt" href="#panel" data-a="librein" data-to="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Info</b><small>Ver equipos y su estado</small></span></a>
+  <a class="lbt pri" href="#devolver" data-a="librein" data-to="devolver">${ICQR}<span><b>Escanear</b><small>Prestar o recibir un equipo</small></span></a>
   <a class="lbt" href="#entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Entrar</b><small>Encargado o bodeguero</small></span></a>
   </nav><p class="lanft">Renta Electric Chile</p></section>`}
 function pubCard(m){const e=est(m),p=activo(m.code),f=okUrl(m.foto);
@@ -937,6 +938,7 @@ function rCodigo(code){
 }
 function rEntrar(){
   if(!sb)return `<div class="head"><h1>Encargado</h1></div><p class="hint">Falta conectar Supabase.</p>`;
+  if(staff()&&me&&me.id==='libre')return `<div class="head phead"><h1>Modo bodeguero</h1></div><section class="stage"><p class="stt" style="font-size:20px">Bodeguero sin cuenta</p><p class="hint">Estás usando el panel del bodeguero sin iniciar sesión.</p><a class="btn pri big" href="#panel">Ir al panel</a><button class="gh" data-a="libreoff">Salir al inicio</button></section>`;
   if(staff())return `<div class="head phead"><h1>Tu cuenta</h1></div><section class="stage"><p class="stt" style="font-size:20px">${esc(me&&me.name)}</p><p class="hint">Sesión de ${rol} iniciada.</p><a class="btn pri big" href="#panel">Ir al panel</a><button class="gh" data-a="salir">Cerrar sesión</button></section>`;
   if(me)return `<div class="head"><h1>Sin permisos todavía</h1></div><section class="stage"><p class="hint">La cuenta <b>${esc(me.name)}</b> aún no tiene un rol. Pide al encargado que te asigne como <b>bodeguero</b> en Perfiles y vuelve a entrar.</p><button data-a="salir">Cerrar sesión</button></section>`;
   return `<div class="head"><h1>Entrar</h1><p class="sum">Encargado o bodeguero</p></div><section class="stage" style="text-align:left;justify-items:stretch">
@@ -1401,6 +1403,8 @@ document.addEventListener('click',async e=>{
     if(a==='signup'&&!r.data.session){le.style.color='var(--ok)';le.textContent='Te enviamos un correo para confirmar la cuenta. Ábrelo y después entra aquí.';b.textContent='Crear cuenta nueva'}break}
   case 'salir':{await sb.auth.signOut({scope:'local'});location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
+  case 'librein':{e.preventDefault&&e.preventDefault();try{sessionStorage.setItem('cc-libre','1')}catch(x){}location.hash='#'+(b.dataset.to||'panel');location.reload();break}
+  case 'libreoff':{try{sessionStorage.removeItem('cc-libre')}catch(x){}location.hash='#inicio';location.reload();break}
   case 'pubent':{try{sessionStorage.setItem('cc-volver','#equipo-'+c)}catch(x){}location.hash='#entrar';break}
   case 'mir':{const v=(($('#mcod')||{}).value||'').toUpperCase().replace(/\s+/g,''),me_=$('#merr');if(!/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(v)){if(me_)me_.innerHTML='<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">Escribe el código tal como aparece en la etiqueta, por ejemplo M001.</p>';break}location.hash='equipo-'+v;break}
   case 'escini':{const ok=c=>/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(c);abrirScanner({texto:'Escanea el QR de un cable del equipo',onCode:c=>ok(c)?{ok:true,msg:'✓ '+c}:{ok:false,msg:'Ese QR no es de esta plataforma.'},listo:c=>{location.hash='equipo-'+c},fallback:msg=>{toast(msg);S.scanIni=true;const cam=$('#cam');cam.value='';cam.click()}});break}
@@ -1559,11 +1563,12 @@ async function aplicarSesion(s){
   if(s){const u=await sb.auth.getUser();if(u.error&&(u.error.status===403||/session/i.test(u.error.message||''))){await sb.auth.signOut({scope:'local'});toast('Tu sesión se cerró. Vuelve a entrar con tu correo.');s=null}}
   if(s){const r=await sb.rpc('reclamar_encargado');if(r.data===true)rol='encargado';else{const r2=await sb.rpc('es_bodeguero');rol=r2.data===true?'bodeguero':'cliente'}me={id:s.user.id,name:s.user.email,avatarUrl:(s.user.user_metadata&&s.user.user_metadata.avatar)||''}}
   else{rol='cliente';me=null;S.maq={};S.pre={};canal&&sb.removeChannel(canal);canal=null}
+  if(rol==='cliente'&&libre()){rol='bodeguero';me={id:'libre',name:'Bodeguero (sin cuenta)',avatarUrl:''}}
   S.ready=false;
   if(staff()){suscribir();await cargarTodo();let v='';try{v=sessionStorage.getItem('cc-volver')||'';sessionStorage.removeItem('cc-volver')}catch(x){}if(v)location.hash=v}else{render();await cargarPub();S.ready=true}
   render();intentarPortal();
 }
-function modoLocal(){S.local=true;S.ready=true;rol=/[?&]rol=bodeguero/.test(location.search)?'bodeguero':/[?&]rol=publico/.test(location.search)?'cliente':'encargado';if(!me)me={id:'local',name:'Encargado',avatarUrl:lsGet('av')||''};banner('Modo de prueba: falta conectar Supabase, así que los datos se pierden al cerrar la pestaña.');render()}
+function modoLocal(){S.local=true;S.ready=true;rol=/[?&]rol=bodeguero/.test(location.search)||libre()?'bodeguero':/[?&]rol=publico/.test(location.search)?'cliente':'encargado';if(libre()&&!me)me={id:'libre',name:'Bodeguero (sin cuenta)',avatarUrl:''};if(!me)me={id:'local',name:'Encargado',avatarUrl:lsGet('av')||''};banner('Modo de prueba: falta conectar Supabase, así que los datos se pierden al cerrar la pestaña.');render()}
 async function init(){
   render();
   if(typeof supabase==='undefined'||SUPABASE_URL.startsWith('__')){modoLocal();return}
