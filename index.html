@@ -32,6 +32,8 @@ input,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-r
 #ajustes.tema{position:fixed!important;left:auto!important;top:auto!important;right:calc(max(3vw,18px) + 8px)!important;bottom:max(24px,env(safe-area-inset-bottom))!important;width:46px!important;height:46px!important;margin:0!important;z-index:7;background:#0a2a52!important;border:2px solid #f5b800!important;color:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 body.confab #ajustes.tema{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 136px)!important}
 #nav[hidden]{display:none!important}
+
+@media(max-width:760px){#side .fil,#side .lbl{display:none!important}#app>.volver{grid-column:1/-1;margin:0}}
 </style>
 <script>function ccBoton(v){var h=document.documentElement,st=h.style;st.removeProperty('--btn');st.removeProperty('--btnk');st.removeProperty('--btnb');h.classList.remove('btn-borde');if(!v||!v.c)return;
   var c=v.c.replace('#',''),r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16),L=(0.2126*r+0.7152*g+0.0722*b)/255;
@@ -590,7 +592,7 @@ function rPubEq(arg){const code=(arg||'').split('-C')[0],m=S.maq[code];
   <dl class="ddl"><div><dt>Código</dt><dd class="mono">${esc(code)}</dd></div><div><dt>Estado</dt><dd><span class="tag ${e.c}">${esc(e.t)}</span></dd></div>${p&&p.estado!=='cerrado'?`<div><dt>Entregado</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div>`:''}</dl>
   ${cab?`<div class="pcab">${cab}</div>`:''}</section>
   <section class="stage plog"><p class="stt">¿Vas a ${e.k==='libre'?'prestar':'recibir'} este equipo?</p><p class="hint">Entra con tu cuenta de encargado o bodeguero para continuar.</p><button class="pri big" data-a="pubent" data-c="${esc(code)}">Entrar para continuar</button></section>`}
-function volverBtn(){$('#main').insertAdjacentHTML('afterbegin','<a class="volver" href="#inicio" aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>')}
+function volverBtn(){const t=ruta()[0]==='panel'&&$('#side')&&window.matchMedia('(max-width:760px)').matches?$('#app'):$('#main');const o=document.querySelector('.volver');if(o)o.remove();t.insertAdjacentHTML('afterbegin','<a class="volver" href="#inicio" aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>')}
 function rSide(){
   const ms=Object.values(S.maq).filter(vivo);const av=me&&okAv(me.avatarUrl);
   $('#side').innerHTML=`<div class="who"><button class="av avb" data-a="avmenu" aria-label="Cambiar tu foto">${av?`<img src="${esc(av)}" alt="">`:'E'}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button><div><b>${esc((me&&me.name)||'Encargado')}</b><small>${rol==='bodeguero'?'Bodeguero':'Encargado'}</small></div></div>
