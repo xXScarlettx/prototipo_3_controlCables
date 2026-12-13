@@ -363,6 +363,8 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .pcb{padding:10px 14px 14px;display:flex;flex-direction:column;gap:2px}.pcb .mono{font-size:12px;color:var(--mute)}.pcb b{font-size:16px}.pcb small{font-size:13px;color:var(--mute)}
 .peq{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;align-items:start}.peqi{border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:light-dark(#eef1f5,#14233b);display:flex;align-items:center;justify-content:center}.peqi img{width:100%;height:100%;object-fit:cover}.peqi svg{width:60%;height:60%;color:var(--mute)}
 .pcab{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.pcab .chip{font-family:var(--mono,monospace);font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;background:light-dark(#fff4d1,#2a2410);color:light-dark(#6b4e00,#f5d36b);border:1px solid light-dark(#f2d98a,#4a3d14)}.plog{margin-top:14px}@media(max-width:640px){.peq{grid-template-columns:1fr}}
+.volver{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#0a2a52;color:#fff;border:2px solid #f5b800;margin:0 0 12px;box-shadow:0 2px 6px rgba(0,0,0,.18);text-decoration:none;transition:transform .15s}
+.volver:hover{transform:translateX(-2px)}.volver svg{width:22px;height:22px}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -535,7 +537,7 @@ function hojaSvg(m){
   return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
 }
 
-function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
+function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(h==='inicio')return['inicio'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
 function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r==='pubesc'||r==='pubeq'?'devolver':r));a.hidden=!staff()?!['inicio','info','devolver','entrar'].includes(a.dataset.r):(['flujo','inicio','info'].includes(a.dataset.r)||(rol!=='encargado'&&['perfiles','espacio'].includes(a.dataset.r)));if(a.dataset.r==='entrar')a.textContent=staff()?'Cuenta':'Entrar'});
@@ -545,11 +547,12 @@ function render(){
   const ae=document.activeElement;
   if(ae&&$('#main').contains(ae)&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return;
   if(!$('#ov').hidden&&SS&&SS.kind==='sal')return;
-  if(r==='entrar'){$('#main').innerHTML=rEntrar();return}
+  if(r==='entrar'){$('#main').innerHTML=rEntrar();volverBtn();return}
   if(r==='inicio'){$('#main').innerHTML=rInicio();return}
-  if(['info','pubesc','pubeq'].includes(r)){$('#main').innerHTML=!S.ready?'<p class="load">Cargando…</p>':r==='info'?rInfo():r==='pubesc'?rPubEsc():rPubEq(arg);return}
+  if(['info','pubesc','pubeq'].includes(r)){$('#main').innerHTML=!S.ready?'<p class="load">Cargando…</p>':r==='info'?rInfo():r==='pubesc'?rPubEsc():rPubEq(arg);volverBtn();return}
   if(!S.ready||rol===null){$('#main').innerHTML='<p class="load">Cargando…</p>';return}
   $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
+  volverBtn();
   if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda. Usa los botones amarillos para autocompletar fotos y datos.</span></div><button data-a="demooff">Salir</button>${tktsPrueba().length?`<div class="demot"><span>Tickets de prueba</span>${tktsPrueba().map(p=>`<button data-a="democli" data-c="${esc(p.maquina)}"><b class="mono">${esc(p.maquina)}</b><i class="mono">${esc(p.codigo)}</i><small>Devolver como cliente →</small></button>`).join('')}</div>`:''}</div>`);
   if((r==='devolver'||r==='equipo')&&S.foco!==location.hash){const f=$('.cap.foco');if(f){S.foco=location.hash;f.scrollIntoView({block:'center'})}}
 }
@@ -582,6 +585,7 @@ function rPubEq(arg){const code=(arg||'').split('-C')[0],m=S.maq[code];
   <dl class="ddl"><div><dt>Código</dt><dd class="mono">${esc(code)}</dd></div><div><dt>Estado</dt><dd><span class="tag ${e.c}">${esc(e.t)}</span></dd></div>${p&&p.estado!=='cerrado'?`<div><dt>Entregado</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div>`:''}</dl>
   ${cab?`<div class="pcab">${cab}</div>`:''}</section>
   <section class="stage plog"><p class="stt">¿Vas a ${e.k==='libre'?'prestar':'recibir'} este equipo?</p><p class="hint">Entra con tu cuenta de encargado o bodeguero para continuar.</p><button class="pri big" data-a="pubent" data-c="${esc(code)}">Entrar para continuar</button></section>`}
+function volverBtn(){$('#main').insertAdjacentHTML('afterbegin','<a class="volver" href="#inicio" aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>')}
 function rSide(){
   const ms=Object.values(S.maq).filter(vivo);const av=me&&okAv(me.avatarUrl);
   $('#side').innerHTML=`<div class="who"><button class="av avb" data-a="avmenu" aria-label="Cambiar tu foto">${av?`<img src="${esc(av)}" alt="">`:'E'}<span class="avcam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span></button><div><b>${esc((me&&me.name)||'Encargado')}</b><small>${rol==='bodeguero'?'Bodeguero':'Encargado'}</small></div></div>
