@@ -386,6 +386,9 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .pjp{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.pjp canvas{background:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:100%;height:auto}.pjp figcaption{font-size:12px;color:#c9d3e0}
 .lins{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;min-height:48px;border-radius:14px;background:transparent;border:1.5px dashed #0a2a52;color:#0a2a52;font-weight:600}
 html.oscuro .lins{border-color:#f5b800;color:#f5b800}.lins svg{width:20px;height:20px}
+.insbox{text-align:center}.insic{width:64px;height:64px;border-radius:16px;margin:0 auto 10px;display:block;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.insbar{height:12px;border-radius:999px;background:light-dark(#e6ebf2,#1d2b42);overflow:hidden;margin:14px 0 10px;border:1px solid var(--line)}
+.insbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a2a52,#f5b800);border-radius:999px;transition:width .2s linear}.insbar.ok i{background:#22b36b}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -584,7 +587,15 @@ const ICQR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 
 function logoAnim(){const lg=(document.querySelector('.blogo')||{}).src||'';return lg?`<div class="dlogo lanlg"><div class="dlg"><img class="dl1" src="${lg}" alt=""><img class="dl2" src="${lg}" alt="Renta Electric Chile"><i class="dlf"></i></div><i class="dlb"></i></div>`:''}
 let instEv=null;const enApp=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(ruta()[0]==='inicio')render()});
-window.addEventListener('appinstalled',()=>{instEv=null;toast('App instalada. Búscala en tu pantalla de inicio.');render()});
+let barT=null;
+function barraInstalar(){let q=$('#insq');if(q)q.remove();q=document.createElement('div');q.className='qov';q.id='insq';
+  q.innerHTML=`<div class="qbox insbox" role="alertdialog" aria-modal="true" aria-labelledby="inst"><img class="insic" src="img/icon-192.png" alt=""><p id="inst">Instalando Control cables</p><div class="insbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progreso de la instalación"><i></i></div><small id="insm">Preparando la app en tu dispositivo…</small><div class="shf" id="insf" hidden style="margin-top:14px"><button class="pri" data-a="insok">Listo</button></div></div>`;
+  document.body.appendChild(q);let v=0;const bar=q.querySelector('.insbar'),i=bar.querySelector('i'),msg=q.querySelector('#insm'),pasos=[[25,'Descargando los archivos…'],[55,'Guardando el ícono y los colores…'],[80,'Creando el acceso en tu pantalla de inicio…']];
+  clearInterval(barT);barT=setInterval(()=>{v=Math.min(92,v+(v<60?4:v<85?2:.5));i.style.width=v+'%';bar.setAttribute('aria-valuenow',Math.round(v));const p=pasos.filter(x=>v>=x[0]).pop();if(p)msg.textContent=p[1]},180);
+  setTimeout(()=>{if($('#insq')&&!$('#insq').dataset.ok){clearInterval(barT);msg.textContent='La instalación sigue en segundo plano. En unos segundos verás el ícono en tu pantalla de inicio.';$('#insf').hidden=false}},25000)}
+function barraLista(){const q=$('#insq');if(!q)return;q.dataset.ok='1';clearInterval(barT);const bar=q.querySelector('.insbar');bar.querySelector('i').style.width='100%';bar.classList.add('ok');bar.setAttribute('aria-valuenow','100');
+  q.querySelector('#inst').textContent='¡App instalada!';q.querySelector('#insm').textContent='Búscala en tu pantalla de inicio como «Control cables».';q.querySelector('#insf').hidden=false}
+window.addEventListener('appinstalled',()=>{instEv=null;if($('#insq'))barraLista();else toast('App instalada. Búscala en tu pantalla de inicio.');render()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e)));
 function rInicio(){return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
   <nav class="lanb" aria-label="Opciones de entrada">
@@ -1457,9 +1468,10 @@ document.addEventListener('click',async e=>{
   case 'salir':{await sb.auth.signOut({scope:'local'});location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
   case 'vfic':sVerFicha(pid);break;
-  case 'instalar':{if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r&&r.outcome==='accepted')toast('Instalando…');render()}
+  case 'instalar':{if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r&&r.outcome==='accepted')barraInstalar();render()}
     else if(/iPhone|iPad|iPod/i.test(navigator.userAgent))toast('En iPhone: toca Compartir y luego «Agregar a inicio».');
     else toast('Abre el menú ⋮ de Chrome y elige «Instalar aplicación» o «Agregar a la pantalla principal».');break}
+  case 'insok':{clearInterval(barT);const q=$('#insq');if(q)q.remove();break}
   case 'librein':{e.preventDefault&&e.preventDefault();try{sessionStorage.setItem('cc-libre','1')}catch(x){}location.hash='#'+(b.dataset.to||'panel');location.reload();break}
   case 'libreoff':{try{sessionStorage.removeItem('cc-libre')}catch(x){}location.hash='#inicio';location.reload();break}
   case 'pubent':{try{sessionStorage.setItem('cc-volver','#equipo-'+c)}catch(x){}location.hash='#entrar';break}
