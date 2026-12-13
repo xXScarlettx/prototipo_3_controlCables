@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control de cables · Prototipo 3</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a2a52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Control cables">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500;600&display=swap">
 <style>
@@ -376,6 +384,8 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .vfb{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 .pjs{max-height:70vh;overflow:auto;background:#2b2f36;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px;-webkit-overflow-scrolling:touch}
 .pjp{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.pjp canvas{background:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:100%;height:auto}.pjp figcaption{font-size:12px;color:#c9d3e0}
+.lins{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;min-height:48px;border-radius:14px;background:transparent;border:1.5px dashed #0a2a52;color:#0a2a52;font-weight:600}
+html.oscuro .lins{border-color:#f5b800;color:#f5b800}.lins svg{width:20px;height:20px}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -572,13 +582,17 @@ async function cargarPub(){if(!sb||staff())return;const r=await sb.rpc('vista_pu
   S.maq=Object.fromEntries((d.maq||[]).map(x=>[x.code,DB2M(x)]));S.pre=Object.fromEntries((d.pre||[]).map(x=>[x.id,{...x,cliente:'',salida:{},regreso:{},envios:{}}]));firmar()}
 const ICQR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM16 16h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 function logoAnim(){const lg=(document.querySelector('.blogo')||{}).src||'';return lg?`<div class="dlogo lanlg"><div class="dlg"><img class="dl1" src="${lg}" alt=""><img class="dl2" src="${lg}" alt="Renta Electric Chile"><i class="dlf"></i></div><i class="dlb"></i></div>`:''}
+let instEv=null;const enApp=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(ruta()[0]==='inicio')render()});
+window.addEventListener('appinstalled',()=>{instEv=null;toast('App instalada. Búscala en tu pantalla de inicio.');render()});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e)));
 function rInicio(){return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
   <nav class="lanb" aria-label="Opciones de entrada">
   <a class="lbt" href="#panel" data-a="librein" data-to="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Equipos</b><small>Ver equipos y su estado</small></span></a>
   <a class="lbt pri" href="#devolver" data-a="librein" data-to="devolver">${ICQR}<span><b>Escanear</b><small>Prestar o recibir un equipo</small></span></a>
   <a class="lbt" href="#fichas" data-a="librein" data-to="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M10 12h5M10 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Registro de fichas</b><small>Préstamos y su ficha PDF</small></span></a>
   <a class="lbt" href="#entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Entrar</b><small>Encargado o bodeguero</small></span></a>
-  </nav><p class="lanft">Renta Electric Chile</p></section>`}
+  </nav>${enApp()?'':`<button class="lins" data-a="instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 18h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Instalar app en este dispositivo</button>`}<p class="lanft">Renta Electric Chile</p></section>`}
 function pubCard(m){const e=est(m),p=activo(m.code),f=okUrl(m.foto);
   return `<a class="pc s-${e.c}" href="#equipo-${esc(m.code)}"><div class="pci">${f?`<img src="${esc(f)}" alt="" loading="lazy">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pct"><i></i>${esc(e.t)}</span></div>
   <div class="pcb"><span class="mono">${esc(m.code)}</span><b>${esc(m.nombre)}</b>${p&&p.estado!=='cerrado'?`<small>Devolución: ${fF(p.devolucion)}</small>`:'<small>&nbsp;</small>'}</div></a>`}
@@ -1443,6 +1457,9 @@ document.addEventListener('click',async e=>{
   case 'salir':{await sb.auth.signOut({scope:'local'});location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
   case 'vfic':sVerFicha(pid);break;
+  case 'instalar':{if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r&&r.outcome==='accepted')toast('Instalando…');render()}
+    else if(/iPhone|iPad|iPod/i.test(navigator.userAgent))toast('En iPhone: toca Compartir y luego «Agregar a inicio».');
+    else toast('Abre el menú ⋮ de Chrome y elige «Instalar aplicación» o «Agregar a la pantalla principal».');break}
   case 'librein':{e.preventDefault&&e.preventDefault();try{sessionStorage.setItem('cc-libre','1')}catch(x){}location.hash='#'+(b.dataset.to||'panel');location.reload();break}
   case 'libreoff':{try{sessionStorage.removeItem('cc-libre')}catch(x){}location.hash='#inicio';location.reload();break}
   case 'pubent':{try{sessionStorage.setItem('cc-volver','#equipo-'+c)}catch(x){}location.hash='#entrar';break}

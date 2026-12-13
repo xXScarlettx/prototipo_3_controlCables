@@ -1,0 +1,17 @@
+{
+  "name": "Control de cables · Renta Electric",
+  "short_name": "Control cables",
+  "description": "Préstamo y devolución de equipos con QR · Renta Electric Chile",
+  "lang": "es-CL",
+  "start_url": "./?app=1#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a2a52",
+  "theme_color": "#0a2a52",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
