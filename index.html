@@ -665,7 +665,7 @@ function sDetalle(code){const m=S.maq[code];if(!m)return;const e=est(m),d=m.dato
   abrir(`<div class="shh"><h2>Detalles del equipo</h2>${X}</div>
   <div class="dtop">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<div><p class="code">${C}</p><h3>${esc(m.nombre)}</h3><span class="dst s-${e.c}"><span class="fd fd-${({ficha:'prob',rev:'uso'})[e.k]||e.k}"></span>${e.t}</span></div></div>
   <h4 class="dsec">Datos</h4><dl class="ddl">${fila('Marca',esc(d.marca||''))}${fila('Modelo',esc(d.modelo||''))}${fila('N° de serie',esc(d.serie||''))}${fila('Ubicación',esc(d.ubicacion||''))}${fila('Notas',esc(d.notas||''))}${(d.marca||d.modelo||d.serie||d.ubicacion||d.notas)?'':'<p class="hint">Aún no tiene datos. Complétalos en la ficha.</p>'}</dl>
-  ${e.p?`<h4 class="dsec">Préstamo actual</h4><dl class="ddl">${fila('Cliente',esc(e.p.cliente))}${fila('Entregada',fF(e.p.entrega))}${fila('Devolución',fF(e.p.devolucion))}${false&&e.p.codigo&&e.p.estado==='en_uso'?fila('Código',`<span class="mono">${esc(e.p.codigo)}</span>`):''}</dl>`:''}
+  ${e.p?`<h4 class="dsec">Préstamo actual</h4><dl class="ddl">${fila('Cliente',esc(e.p.cliente))}${e.p.correo?fila('Correo',esc(e.p.correo)):''}${fila('Entregada',fF(e.p.entrega))}${fila('Devolución',fF(e.p.devolucion))}${false&&e.p.codigo&&e.p.estado==='en_uso'?fila('Código',`<span class="mono">${esc(e.p.codigo)}</span>`):''}</dl>`:''}
   <h4 class="dsec">Cables</h4><ul class="dcab">${cab||'<li class="hint">Sin cables registrados.</li>'}</ul>
   <h4 class="dsec">Historial</h4><p class="hint" style="margin:0">${hist.length?`${pl(hist.length,'préstamo','préstamos')} · último a ${esc(hist[0].cliente)} el ${fF(hist[0].entrega)}`:'Todavía no se ha prestado.'}</p>
   <div class="shf"><button data-a="cerrar">Volver</button><button class="pri" data-a="dficha" data-c="${C}">Abrir ficha completa</button></div>`,'Detalles de '+m.nombre)}
@@ -1130,7 +1130,7 @@ async function verPdf(d,blob,u,extra){if(!d)return;if(visorNativo()){d.innerHTML
   catch(e){box.innerHTML='<p class="err" style="padding:12px">No se pudo mostrar el PDF aquí. Usa Abrir o Descargar PDF.</p>'}}
 async function sVerFicha(id){const p=S.pre[id];if(!p)return;const m=S.maq[p.maquina],nom=m?m.nombre:p.maquina,fe=p.entrega||'';
   abrir(`<div class="shh"><h2>Ficha del préstamo</h2>${X}</div><p class="sub">${esc(p.maquina)} · ${esc(nom)}${p.cliente?' · '+esc(p.cliente):''}</p>
-  <dl class="mdl"><div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div><div><dt>Resultado</dt><dd>${tagRes(p)}</dd></div><div><dt>Archivo</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
+  <dl class="mdl">${p.correo?`<div><dt>Correo</dt><dd style="word-break:break-all">${esc(p.correo)}</dd></div>`:''}<div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div><div><dt>Resultado</dt><dd>${tagRes(p)}</dd></div><div><dt>Archivo</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
   <div id="vpdf" class="mpdf"><p class="hint" style="padding:18px;text-align:center">Armando el PDF…</p></div>`,'Ficha del préstamo');$('#sh').classList.add('shwide');
   try{const blob=await pdfPrestamo(id);const u=URL.createObjectURL(blob);const d=$('#vpdf');
     await verPdf(d,blob,u,`<div class="vfb"><a class="btn" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="btn pri" href="${u}" download="ficha-${esc(p.maquina)}-${esc(fe)}.pdf">Descargar PDF</a></div>`)}
@@ -1291,6 +1291,7 @@ function sPrestar(code){
   const m=S.maq[code];if(!m)return;SS={kind:'sal',code,fotos:{...(m.ref||{})},stage:{k:'inicio'},prev:SS&&SS.kind!=='sal'?SS:null};const h=hoy(),its=fotoItems(m),okRef=its.every(x=>SS.fotos[x.code]);
   abrir(`<div class="shh"><h2>Prestar ${esc(m.code)}</h2>${X}</div><p class="sub">${esc(m.nombre)}</p>${S.demo?'<button class="demofill dfs" data-a="pfill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>Autocompletar datos de prueba</button>':''}
   <label class="f">Persona o empresa que lo recibe<input id="fcli" placeholder="Constructora Los Andes" autocomplete="off"></label>
+  <label class="f">Correo de quien recibe <span style="color:var(--mute);font-weight:400">(opcional)</span><input id="fmail" type="email" inputmode="email" placeholder="nombre@empresa.cl" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 
   <div class="two"><label class="f">Fecha de entrega<input type="date" id="fent" value="${h}"></label><label class="f">Fecha de devolución<input type="date" id="fdev" value="${masDias(h,7)}"></label></div>
   <h3 class="h3">Fotos de salida</h3>${okRef?`<div id="salref"><p class="hint"><span class="t-ok">✓</span> Se usan las ${its.length} fotos de registro de la ficha como el "antes". No tienes que sacarlas de nuevo.</p>
@@ -1428,7 +1429,7 @@ document.addEventListener('click',async e=>{
   case 'demooff':{location.hash='#panel';location.reload();break}
   case 'democli':cerrar();location.hash='#usuario-'+c;break;
   case 'tktfill':{const i=$('#pcod');if(i)i.value=b.dataset.v;const e2=$('#perr');if(e2)e2.innerHTML='';break}
-  case 'pfill':{const v={fcli:'Cliente de prueba'};for(const k in v){const i=$('#'+k);if(i)i.value=v[k]}const h=hoy(),fe=$('#fent'),fd=$('#fdev');if(fe)fe.value=h;if(fd)fd.value=masDias(h,7);toast('Datos de prueba listos');break}
+  case 'pfill':{const v={fcli:'Cliente de prueba',fmail:'prueba@ejemplo.cl'};for(const k in v){const i=$('#'+k);if(i)i.value=v[k]}const h=hoy(),fe=$('#fent'),fd=$('#fdev');if(fe)fe.value=h;if(fd)fd.value=masDias(h,7);toast('Datos de prueba listos');break}
   case 'nfill':{const i=$('#nnom');if(i){const n=Object.keys(S.maq).length+1;i.value='Equipo de prueba '+n}break}
   case 'dfill':{const v={marca:'Honda',modelo:'EU70is',serie:'PRUEBA-'+String(Date.now()).slice(-6),ubicacion:'Estante de prueba',notas:'Datos de prueba'};document.querySelectorAll('[data-fd]').forEach(i=>{const k=i.dataset.fd;if(v[k]==null||i.value)return;i.value=v[k];i.dispatchEvent(new Event('input',{bubbles:true}))});toast('Datos de prueba listos: toca Guardar');break}
   case 'demofill':{if(!S.demo||!SS)break;const F=fotosDe();if(!F)break;const{m,its,fotos}=F,L=its.filter(x=>!fotos[x.code]);b.disabled=true;
@@ -1517,11 +1518,12 @@ document.addEventListener('click',async e=>{
   case 'dlcomp':{if(!DLF||!DLF.fi)break;try{await navigator.share({files:[DLF.fi],title:DLF.filename});const q=$('#dlq');if(q)q.remove()}catch(er){if(!er||er.name!=='AbortError')toast('No se pudo compartir. Prueba con Descargar o Abrir.')}break}
   case 'desc':{const m=S.maq[c];if(!m||!dl)break;const t0=b.textContent;b.textContent='Armando el PDF…';b.disabled=true;try{const bl=await pdfEtiquetas(m);const rr=await dl.save({filename:`etiquetas-${m.code}.pdf`,data:bl});if(rr.status==='saved')toast('Etiquetas descargadas en PDF')}catch(er){if(!er||er.code!=='declined'){const d=$('#derr');if(d)d.textContent=(er&&er.message)||'No se pudo descargar.'}}b.textContent=t0;b.disabled=false;break}
   case 'entregar':{if(!SS)break;const cli=$('#fcli').value.trim(),en=$('#fent').value,dv=$('#fdev').value,er=[];
+    const mail=(($('#fmail')||{}).value||'').trim().toLowerCase();if(mail&&!MAIL.test(mail))er.push('Revisa el correo de quien recibe.');
     if(!cli)er.push('Escribe quién recibe el equipo.');if(!en||!dv)er.push('Completa las dos fechas.');else if(dv<en)er.push('La devolución no puede ser antes de la entrega.');
     const FS=fotosDe(),falta=FS.its.filter(x=>!FS.fotos[x.code]);if(falta.length)er.push('Falta la foto de: '+falta.map(x=>x.nombre).join(', ')+'.');
     if(er.length){$('#cerr').textContent=er.join(' ');break}
     const m=S.maq[SS.code],sal={...FS.fotos};const id='P'+Date.now().toString(36);
-    cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,envios:{prestado_por:(me&&me.name)||null},creado:Date.now()});
+    cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli,correo:mail||null,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,envios:{prestado_por:(me&&me.name)||null},creado:Date.now()});
     if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp){location.hash='#equipo-'+m.code;toast(`${m.code} quedó prestado`)}break}
   case 'enviar':sConfirmar();break;
   case 'pver':{const inp=$('#pclave'),er=$('#pperr'),v=inp?inp.value:'';if(!v){er.textContent='Escribe la contraseña.';inp.focus();break}
