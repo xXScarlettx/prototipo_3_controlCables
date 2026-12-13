@@ -373,6 +373,7 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .pcab{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.pcab .chip{font-family:var(--mono,monospace);font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;background:light-dark(#fff4d1,#2a2410);color:light-dark(#6b4e00,#f5d36b);border:1px solid light-dark(#f2d98a,#4a3d14)}.plog{margin-top:14px}@media(max-width:640px){.peq{grid-template-columns:1fr}}
 .volver{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#0a2a52;color:#fff;border:2px solid #f5b800;margin:0 0 12px;box-shadow:0 2px 6px rgba(0,0,0,.18);text-decoration:none;transition:transform .15s}
 .volver:hover{transform:translateX(-2px)}.volver svg{width:22px;height:22px}
+.vfb{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -545,7 +546,7 @@ function hojaSvg(m){
   return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
 }
 
-function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(h==='inicio')return['inicio'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('equipo')&&staff()&&/-(C\d+|G)$/.test(rest)){const bc=rest.split('-')[0],pp=S.maq[bc]&&activo(bc);if(pp&&pp.estado==='en_uso')return['devolver',rest]}if(h.startsWith('ficha')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
+function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(h==='inicio')return['inicio'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('equipo')&&staff()&&/-(C\d+|G)$/.test(rest)){const bc=rest.split('-')[0],pp=S.maq[bc]&&activo(bc);if(pp&&pp.estado==='en_uso')return['devolver',rest]}if(h.startsWith('ficha-')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='fichas'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
 function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r==='pubesc'||r==='pubeq'?'devolver':r));a.hidden=!staff()||['flujo','inicio','info','panel','devolver','entrar'].includes(a.dataset.r)||(rol!=='encargado'&&['perfiles','espacio'].includes(a.dataset.r));if(a.dataset.r==='entrar')a.textContent=staff()?'Cuenta':'Entrar'});
@@ -560,7 +561,7 @@ function render(){
   if(r==='inicio'){$('#main').innerHTML=rInicio();return}
   if(['info','pubesc','pubeq'].includes(r)){$('#main').innerHTML=!S.ready?'<p class="load">Cargando…</p>':r==='info'?rInfo():r==='pubesc'?rPubEsc():rPubEq(arg);volverBtn();return}
   if(!S.ready||rol===null){$('#main').innerHTML='<p class="load">Cargando…</p>';return}
-  $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
+  $('#main').innerHTML=r==='panel'?rPanel():r==='registro'?rRegistro():r==='fichas'?rFichas():r==='flujo'?rPanel():r==='perfiles'?rPerfiles():r==='espacio'?rEspacio():r==='equipo'?rFicha(arg):rDevolver(arg);
   volverBtn();
   if(S.demo)$('#main').insertAdjacentHTML('afterbegin',`<div class="demob" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><div><b>Modo prueba</b><span>Nada se guarda. Usa los botones amarillos para autocompletar fotos y datos.</span></div><button data-a="demooff">Salir</button>${tktsPrueba().length?`<div class="demot"><span>Tickets de prueba</span>${tktsPrueba().map(p=>`<button data-a="democli" data-c="${esc(p.maquina)}"><b class="mono">${esc(p.maquina)}</b><i class="mono">${esc(p.codigo)}</i><small>Devolver como cliente →</small></button>`).join('')}</div>`:''}</div>`);
   if((r==='devolver'||r==='equipo')&&S.foco!==location.hash){const f=$('.cap.foco');if(f){S.foco=location.hash;f.scrollIntoView({block:'center'})}}
@@ -571,8 +572,9 @@ const ICQR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 
 function logoAnim(){const lg=(document.querySelector('.blogo')||{}).src||'';return lg?`<div class="dlogo lanlg"><div class="dlg"><img class="dl1" src="${lg}" alt=""><img class="dl2" src="${lg}" alt="Renta Electric Chile"><i class="dlf"></i></div><i class="dlb"></i></div>`:''}
 function rInicio(){return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
   <nav class="lanb" aria-label="Opciones de entrada">
-  <a class="lbt" href="#panel" data-a="librein" data-to="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Info</b><small>Ver equipos y su estado</small></span></a>
+  <a class="lbt" href="#panel" data-a="librein" data-to="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Equipos</b><small>Ver equipos y su estado</small></span></a>
   <a class="lbt pri" href="#devolver" data-a="librein" data-to="devolver">${ICQR}<span><b>Escanear</b><small>Prestar o recibir un equipo</small></span></a>
+  <a class="lbt" href="#fichas" data-a="librein" data-to="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M10 12h5M10 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Registro de fichas</b><small>Préstamos y su ficha PDF</small></span></a>
   <a class="lbt" href="#entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Entrar</b><small>Encargado o bodeguero</small></span></a>
   </nav><p class="lanft">Renta Electric Chile</p></section>`}
 function pubCard(m){const e=est(m),p=activo(m.code),f=okUrl(m.foto);
@@ -1074,6 +1076,19 @@ function rEspacio(){const E=S.esp;let GB=Math.min(10,Math.max(1,+S.espGB||1));if
   <p class="hint">Los datos del préstamo se mantienen en Registro. La ficha PDF ya quedó en los correos enviados.</p>
   <table class="esptb"><tr><td>Préstamos que se limpiarían hoy</td><td class="mono">${E.limpN||0}</td></tr><tr><td>Espacio que se libera</td><td class="mono">${mbTxt(E.limpB||0)}</td></tr></table>
   <div class="esprow" style="margin-top:12px"><button class="pri" data-a="limpsave">Guardar</button><button class="dan2" data-a="limpya">Limpiar ahora</button></div></section>${cardSeg()}`}
+function rFichas(){const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
+  const h=`<div class="head phead"><h1>Registro de fichas</h1><p class="sum">${pl(ps.length,'préstamo','préstamos')} · toca una fila para ver su ficha PDF</p></div>`;
+  if(!ps.length)return h+'<p class="empty1">Aún no hay préstamos.</p>';
+  const filas=ps.map(p=>{const m=S.maq[p.maquina];return `<tr data-a="vfic" data-p="${esc(p.id)}" tabindex="0"><td data-l="Máquina"><b class="mono">${esc(p.maquina)}</b> ${esc(m?m.nombre:'')}${m&&!vivo(m)?' <span class="tag">eliminado</span>':''}</td><td data-l="Cliente">${esc(p.cliente||'—')}</td><td data-l="Entregada">${fF(p.entrega)}</td><td data-l="Devolución">${fF(p.devolucion)}</td><td data-l="Resultado">${tagRes(p)}</td></tr>`}).join('');
+  return h+`<div class="regtab"><table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${filas}</tbody></table></div>`}
+const tagRes=p=>`<span class="tag ${rcol(p)}">${resultado(p)}</span>`;
+async function sVerFicha(id){const p=S.pre[id];if(!p)return;const m=S.maq[p.maquina],nom=m?m.nombre:p.maquina,fe=p.entrega||'';
+  abrir(`<div class="shh"><h2>Ficha del préstamo</h2>${X}</div><p class="sub">${esc(p.maquina)} · ${esc(nom)}${p.cliente?' · '+esc(p.cliente):''}</p>
+  <dl class="mdl"><div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div><div><dt>Resultado</dt><dd>${tagRes(p)}</dd></div><div><dt>Archivo</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
+  <div id="vpdf" class="mpdf"><p class="hint" style="padding:18px;text-align:center">Armando el PDF…</p></div>`,'Ficha del préstamo');$('#sh').classList.add('shwide');
+  try{const blob=await pdfPrestamo(id);const u=URL.createObjectURL(blob);const d=$('#vpdf');
+    if(d)d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe><div class="vfb"><a class="btn" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="btn pri" href="${u}" download="ficha-${esc(p.maquina)}-${esc(fe)}.pdf">Descargar PDF</a></div>`}
+  catch(e){const d=$('#vpdf');if(d)d.innerHTML='<p class="err" style="padding:12px">No se pudo armar el PDF: '+esc((e&&e.message)||'')+'</p>'}}
 function rRegistro(){if(rol==='encargado'&&!S.mest)setTimeout(()=>comprobarCorreo(false),0);
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
   const L=DEST(),cb=(x,k)=>`<input type="checkbox" data-a="ctog" data-c="${esc(x.m)}" data-k="${k}" ${x[k]!==false?'checked':''} aria-label="${k==='p'?'Préstamos':k==='r'?'Recordatorio 1 día antes':k==='d'?'Devolución':'Ficha PDF'} para ${esc(x.m)}">`;
@@ -1416,6 +1431,7 @@ document.addEventListener('click',async e=>{
     if(a==='signup'&&!r.data.session){le.style.color='var(--ok)';le.textContent='Te enviamos un correo para confirmar la cuenta. Ábrelo y después entra aquí.';b.textContent='Crear cuenta nueva'}break}
   case 'salir':{await sb.auth.signOut({scope:'local'});location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
+  case 'vfic':sVerFicha(pid);break;
   case 'librein':{e.preventDefault&&e.preventDefault();try{sessionStorage.setItem('cc-libre','1')}catch(x){}location.hash='#'+(b.dataset.to||'panel');location.reload();break}
   case 'libreoff':{try{sessionStorage.removeItem('cc-libre')}catch(x){}location.hash='#inicio';location.reload();break}
   case 'pubent':{try{sessionStorage.setItem('cc-volver','#equipo-'+c)}catch(x){}location.hash='#entrar';break}
