@@ -594,8 +594,8 @@ function barraInstalar(){let q=$('#insq');if(q)q.remove();q=document.createEleme
   clearInterval(barT);barT=setInterval(()=>{v=Math.min(92,v+(v<60?4:v<85?2:.5));i.style.width=v+'%';bar.setAttribute('aria-valuenow',Math.round(v));const p=pasos.filter(x=>v>=x[0]).pop();if(p)msg.textContent=p[1]},180);
   setTimeout(()=>{if($('#insq')&&!$('#insq').dataset.ok){clearInterval(barT);msg.textContent='La instalación sigue en segundo plano. En unos segundos verás el ícono en tu pantalla de inicio.';$('#insf').hidden=false}},25000)}
 function barraLista(){const q=$('#insq');if(!q)return;q.dataset.ok='1';clearInterval(barT);const bar=q.querySelector('.insbar');bar.querySelector('i').style.width='100%';bar.classList.add('ok');bar.setAttribute('aria-valuenow','100');
-  q.querySelector('#inst').textContent='¡App instalada!';q.querySelector('#insm').textContent='Búscala en tu pantalla de inicio como «Control cables».';q.querySelector('#insf').hidden=false}
-window.addEventListener('appinstalled',()=>{instEv=null;if($('#insq'))barraLista();else toast('App instalada. Búscala en tu pantalla de inicio.');render()});
+  q.querySelector('#inst').textContent='¡Lista!';q.querySelector('#insm').textContent='El ícono «Control cables» puede tardar hasta un minuto en aparecer en tu pantalla de inicio.';q.querySelector('#insf').hidden=false}
+window.addEventListener('appinstalled',()=>{instEv=null;if($('#insq'))barraLista();else toast('¡Lista! El ícono puede tardar hasta un minuto en aparecer.');render()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e)));
 function rInicio(){return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
   <nav class="lanb" aria-label="Opciones de entrada">
