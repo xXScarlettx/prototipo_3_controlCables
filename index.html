@@ -374,6 +374,8 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .volver{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#0a2a52;color:#fff;border:2px solid #f5b800;margin:0 0 12px;box-shadow:0 2px 6px rgba(0,0,0,.18);text-decoration:none;transition:transform .15s}
 .volver:hover{transform:translateX(-2px)}.volver svg{width:22px;height:22px}
 .vfb{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.pjs{max-height:70vh;overflow:auto;background:#2b2f36;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px;-webkit-overflow-scrolling:touch}
+.pjp{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.pjp canvas{background:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:100%;height:auto}.pjp figcaption{font-size:12px;color:#c9d3e0}
 .empty1{background:light-dark(#ffffff,#0b1424);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--ink)!important;text-align:center}
 html.btn-vidrio .pri:not(.savebar .pri){background:light-dark(rgba(10,42,82,.94),rgba(47,93,156,.92))!important}
 html.btn-vidrio .pri:not(.savebar .pri):hover{background:light-dark(#0a2a52,#2f5d9c)!important}
@@ -1014,7 +1016,7 @@ async function sCorreoFicha(id,canc){
    <p id="mfqt">¿Confirmas enviar la ficha a estos correos?</p><ul class="mlist mfql" id="mfql"></ul>
    <div class="shf" style="margin-top:14px"><button data-a="mfno">Cancelar</button><button class="pri" data-a="mconf">Aceptar</button></div></div></div>`,'Enviar ficha');
   try{const blob=await pdfPrestamo(id);if(!CORREO||CORREO.id!==id)return;CORREO.blob=blob;const u=URL.createObjectURL(blob);const d=$('#mpdf');
-    if(d)d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe><a class="btn" href="${u}" target="_blank" rel="noopener" style="margin-top:8px">Abrir</a>`;const bt=$('#mbtn');if(bt)bt.disabled=false}
+    await verPdf(d,blob,u,`<a class="btn" href="${u}" target="_blank" rel="noopener" style="margin-top:8px">Abrir</a>`);const bt=$('#mbtn');if(bt)bt.disabled=false}
   catch(e){const d=$('#mpdf');if(d)d.innerHTML='<p class="err" style="padding:12px">No se pudo armar el PDF: '+esc((e&&e.message)||'')+'</p>'}
 }
 function paraFicha(){const p=CORREO&&S.pre[CORREO.id];if(!p)return[];const l=DEST().filter(x=>x.f!==false).map(x=>x.m);if($('#mcli')&&$('#mcli').checked&&MAIL.test(p.correo||''))l.push(p.correo);return[...new Set([...l,...CORREO.extra].map(x=>x.toLowerCase()))]}
@@ -1082,12 +1084,21 @@ function rFichas(){const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
   const filas=ps.map(p=>{const m=S.maq[p.maquina];return `<tr data-a="vfic" data-p="${esc(p.id)}" tabindex="0"><td data-l="Máquina"><b class="mono">${esc(p.maquina)}</b> ${esc(m?m.nombre:'')}${m&&!vivo(m)?' <span class="tag">eliminado</span>':''}</td><td data-l="Cliente">${esc(p.cliente||'—')}</td><td data-l="Entregada">${fF(p.entrega)}</td><td data-l="Devolución">${fF(p.devolucion)}</td><td data-l="Resultado">${tagRes(p)}</td></tr>`}).join('');
   return h+`<div class="regtab"><table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${filas}</tbody></table></div>`}
 const tagRes=p=>`<span class="tag ${rcol(p)}">${resultado(p)}</span>`;
+let pdfjsP=null;const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function cargarPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfjsP)return pdfjsP;pdfjsP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}catch(e){}ok(window.pdfjsLib)};s.onerror=()=>{pdfjsP=null;ko(new Error('No se pudo cargar el visor de PDF.'))};document.head.appendChild(s)});return pdfjsP}
+const visorNativo=()=>navigator.pdfViewerEnabled!==false&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+async function verPdf(d,blob,u,extra){if(!d)return;if(visorNativo()){d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe>`+(extra||'');return}
+  d.innerHTML=`<div class="pjs" role="document" aria-label="Vista previa de la ficha PDF"><p class="hint" style="padding:18px;text-align:center;color:#ccd">Mostrando el PDF…</p></div>`+(extra||'');const box=d.querySelector('.pjs');
+  try{const lib=await cargarPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;box.innerHTML='';const W=Math.max(280,box.clientWidth-16),dpr=Math.min(2,window.devicePixelRatio||1);
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),sc=W/v0.width,vp=pg.getViewport({scale:sc*dpr});const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=W+'px';c.setAttribute('aria-label','Página '+i+' de '+doc.numPages);
+      const f=document.createElement('figure');f.className='pjp';f.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=`Página ${i} de ${doc.numPages}`;f.appendChild(cap);box.appendChild(f);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+  catch(e){box.innerHTML='<p class="err" style="padding:12px">No se pudo mostrar el PDF aquí. Usa Abrir o Descargar PDF.</p>'}}
 async function sVerFicha(id){const p=S.pre[id];if(!p)return;const m=S.maq[p.maquina],nom=m?m.nombre:p.maquina,fe=p.entrega||'';
   abrir(`<div class="shh"><h2>Ficha del préstamo</h2>${X}</div><p class="sub">${esc(p.maquina)} · ${esc(nom)}${p.cliente?' · '+esc(p.cliente):''}</p>
   <dl class="mdl"><div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div><div><dt>Resultado</dt><dd>${tagRes(p)}</dd></div><div><dt>Archivo</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
   <div id="vpdf" class="mpdf"><p class="hint" style="padding:18px;text-align:center">Armando el PDF…</p></div>`,'Ficha del préstamo');$('#sh').classList.add('shwide');
   try{const blob=await pdfPrestamo(id);const u=URL.createObjectURL(blob);const d=$('#vpdf');
-    if(d)d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe><div class="vfb"><a class="btn" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="btn pri" href="${u}" download="ficha-${esc(p.maquina)}-${esc(fe)}.pdf">Descargar PDF</a></div>`}
+    await verPdf(d,blob,u,`<div class="vfb"><a class="btn" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="btn pri" href="${u}" download="ficha-${esc(p.maquina)}-${esc(fe)}.pdf">Descargar PDF</a></div>`)}
   catch(e){const d=$('#vpdf');if(d)d.innerHTML='<p class="err" style="padding:12px">No se pudo armar el PDF: '+esc((e&&e.message)||'')+'</p>'}}
 function rRegistro(){if(rol==='encargado'&&!S.mest)setTimeout(()=>comprobarCorreo(false),0);
   const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
