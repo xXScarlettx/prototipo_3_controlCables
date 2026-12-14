@@ -511,6 +511,7 @@ const POL_DEF='Devuelve el equipo completo hasta la fecha indicada. Cada cable s
 const S={maq:{},pre:{},pol:'',cor:{lista:[],remitente:'',nombre:'Control de cables'},ready:false,local:false,filtro:'todas',okM:false,okP:false};
 const SUPABASE_URL='https://gknudrrnuyblqtlpknqq.supabase.co',SUPABASE_KEY='sb_publishable_cZNdRpG0VxpsFrmyjIFwyQ_hSgwYrHe';
 let sb=null,portal=null,me=null,SS=null,capIdx=-1,rol=null;
+try{sessionStorage.removeItem('cc-demo');sessionStorage.removeItem('cc-tst')}catch(x){}
 const staff=()=>rol==='encargado'||rol==='bodeguero';
 const libre=()=>{if(/^#(equipo|devolver|usuario)-/.test(location.hash)){try{sessionStorage.setItem('cc-libre','1')}catch(x){}return true}try{return sessionStorage.getItem('cc-libre')==='1'}catch(x){return false}};
 const cliVista=()=>!staff();
@@ -670,7 +671,7 @@ function rPanel(){
   const T=[['libre',c('libre'),c('libre')===1?'Disponible':'Disponibles','ok'],['uso',c('uso'),'En uso','use'],['prob',c('prob'),'Con problema','bad'],['ficha',nF,'Ficha incompleta','fic']];
   const tile=([k,n,t,cl])=>`<button class="eqt eqt-${cl}${S.filtro===k?' on':''}" data-a="fil" data-f="${S.filtro===k?'todas':k}" aria-pressed="${S.filtro===k}"><b>${n}</b><span>${t}</span></button>`;
   const bar=nT?`<div class="eqbar" aria-hidden="true">${T.filter(x=>x[1]).map(([k,n,t,cl])=>`<i class="eqb-${cl}" style="flex:${n}"></i>`).join('')}</div>`:'';
-  let h=`<div class="head phead eqhead"><div class="eqhr"><div><h1>Equipos</h1><p class="eqtot">${pl(nT,'equipo','equipos')} en total${S.filtro!=='todas'?` · <button class="eqall" data-a="fil" data-f="todas">Ver todos</button>`:''}</p></div><button class="tstbtn" data-a="tstask" title="Modo prueba (protegido)" aria-label="Modo prueba, pide contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prueba</span></button></div><div class="eqst">${T.map(tile).join('')}</div>${bar}</div>`;
+  let h=`<div class="head phead eqhead"><div class="eqhr"><div><h1>Equipos</h1><p class="eqtot">${pl(nT,'equipo','equipos')} en total${S.filtro!=='todas'?` · <button class="eqall" data-a="fil" data-f="todas">Ver todos</button>`:''}</p></div></div><div class="eqst">${T.map(tile).join('')}</div>${bar}</div>`;
   if(all.some(m=>m.ejemplo&&!m.baja))h+='<p class="note">Las máquinas marcadas "ejemplo" son datos de prueba: puedes darlas de baja cuando quieras.</p>';
   if(!all.length)return h+`<div class="empty"><svg class="eg"><use href="#maq"/></svg><h2>Registra tu primer equipo</h2><p>Cada equipo tiene su propia ficha, con su código, los de sus 6 cables, sus fotos y sus datos.</p><button class="pri" data-a="nueva">Nuevo equipo</button></div>`;
   if(S.filtro==='vence')h+=rVence();
