@@ -1325,7 +1325,7 @@ function sPrestar(code){
   <div class="thr">${its.map(x=>{const u=okUrl(SS.fotos[x.code].url);return `<span class="th" title="${esc(x.nombre)}">${u?`<img src="${esc(u)}" alt="${esc(x.nombre)}">`:'✓'}</span>`}).join('')}</div>
   <button class="gh" data-a="salnuevas" style="font-size:14px;white-space:normal;height:auto;padding:6px 0;text-align:left">¿La máquina cambió desde el registro? Sacar fotos nuevas</button></div>`:''}
   <div class="fotos" ${okRef?'hidden':''}>${bloqueFotos()}</div><p class="err" id="cerr"></p>
-  <div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="entregar">Prestar y crear código</button></div>`,'Prestar máquina');
+  <div class="shf"><button data-a="cerrar">Cancelar</button><button class="pri" data-a="entregar">Prestar</button></div>`,'Prestar máquina');
 }
 function sRev(id){
   const p=S.pre[id];if(!p)return;
@@ -1569,7 +1569,7 @@ document.addEventListener('click',async e=>{
       const q=popSeg('psq',`${AVIC}<p>¿Prestar sin ${F.length>1?'estos datos':'este dato'}?</p><small>No escribiste:</small><dl class="fgdl">${F.map(([,l])=>`<div><dt>${l}</dt><dd><b style="color:var(--bad,#b3261e)">Vacío</b></dd></div>`).join('')}</dl>${!cli?'<small style="margin-top:8px">Si sigues, el préstamo queda como «Sin nombre» en el Registro.</small>':''}<div class="shf" style="margin-top:14px"><button data-a="pscompletar">Completar</button><button class="pri" data-a="psigual">Prestar igual</button></div>`);q.dataset.k=F[0][0];break}
     SS.okSin=false;const m=S.maq[SS.code],sal={...FS.fotos};const id='P'+Date.now().toString(36);
     cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli||'Sin nombre',correo:mail||null,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,envios:{prestado_por:(me&&me.name)||null},creado:Date.now()});
-    if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp){location.hash='#equipo-'+m.code;prestadoOk(m,cli||'Sin nombre',dv)}break}
+    if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp)prestadoOk(m,cli||'Sin nombre',dv);break}
   case 'pscompletar':{const q=$('#psq'),k=q&&q.dataset.k;if(q)q.remove();const i=k&&$('#'+k);if(i){i.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>i.focus(),350)}break}
   case 'psigual':{const q=$('#psq');if(q)q.remove();if(!SS||SS.kind!=='sal')break;SS.okSin=true;const bt=document.querySelector('#sh [data-a=entregar]');if(bt)bt.click();break}
   case 'enviar':sConfirmar();break;
