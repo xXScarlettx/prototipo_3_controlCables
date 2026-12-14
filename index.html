@@ -349,6 +349,7 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .eqt-bad{background:light-dark(#fbe7e7,#3a1616)!important;border:1px solid light-dark(#f0bcbc,#6e2626)!important;color:light-dark(#9b1f1f,#f39a9a)!important}
 .eqt-fic{background:light-dark(#fdeedd,#3a230e)!important;border:1px solid light-dark(#f2cda2,#6e4417)!important;color:light-dark(#8a4a0c,#f3a55a)!important}
 .eqt.on{box-shadow:0 0 0 2px currentColor}
+.eqbaja{display:flex!important;align-items:center;gap:10px;width:100%;margin-top:12px;min-height:46px;padding:8px 12px!important;border-radius:12px!important;background:light-dark(#eef1f5,#1c2638)!important;border:1px dashed light-dark(#a9b3c2,#4a5870)!important;color:light-dark(#4a5568,#b7c2d3)!important;text-align:left;font-weight:500}.eqbaja svg{width:20px;height:20px;flex:none}.eqbaja span{flex:1;font-size:14px}.eqbaja b{font-size:15px}.eqbaja .chev{width:18px;height:18px}.eqbaja.on{box-shadow:0 0 0 2px currentColor;border-style:solid!important}
 .eqbar{display:flex;height:6px;border-radius:9px;overflow:hidden;margin-top:12px;background:var(--line)}.eqbar i{display:block}.eqb-ok{background:#22b36b}.eqb-use{background:#f5b800}.eqb-bad{background:#e24b4a}.eqb-fic{background:#f08a24}
 .phead{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid var(--line);border-left:4px solid #f5b800;border-radius:12px;padding:12px 16px!important;margin-bottom:16px!important}
 .phead h1,.phead a{color:var(--ink)!important;text-shadow:none!important}.phead .back{color:var(--mute)!important}.phead .sum span{color:var(--ink)!important}
@@ -667,11 +668,11 @@ function rSide(){
 function rPanel(){
   const all=Object.values(S.maq).filter(vivo).sort((a,b)=>(a.n||0)-(b.n||0));
   const ms=all.filter(m=>pasa(m,S.filtro)),c=k=>all.filter(m=>pasa(m,k)).length;
-  const nF=all.filter(m=>est(m).k==='ficha').length,nT=all.filter(m=>!m.baja).length;
+  const nF=all.filter(m=>est(m).k==='ficha').length,nT=all.filter(m=>!m.baja).length,nB=all.filter(m=>m.baja).length;
   const T=[['libre',c('libre'),c('libre')===1?'Disponible':'Disponibles','ok'],['uso',c('uso'),'En uso','use'],['prob',c('prob'),'Con problema','bad'],['ficha',nF,'Ficha incompleta','fic']];
   const tile=([k,n,t,cl])=>`<button class="eqt eqt-${cl}${S.filtro===k?' on':''}" data-a="fil" data-f="${S.filtro===k?'todas':k}" aria-pressed="${S.filtro===k}"><b>${n}</b><span>${t}</span></button>`;
   const bar=nT?`<div class="eqbar" aria-hidden="true">${T.filter(x=>x[1]).map(([k,n,t,cl])=>`<i class="eqb-${cl}" style="flex:${n}"></i>`).join('')}</div>`:'';
-  let h=`<div class="head phead eqhead"><div class="eqhr"><div><h1>Equipos</h1><p class="eqtot">${pl(nT,'equipo','equipos')} en total${S.filtro!=='todas'?` · <button class="eqall" data-a="fil" data-f="todas">Ver todos</button>`:''}</p></div></div><div class="eqst">${T.map(tile).join('')}</div>${bar}</div>`;
+  let h=`<div class="head phead eqhead"><div class="eqhr"><div><h1>Equipos</h1><p class="eqtot">${pl(nT,'equipo','equipos')} en total${S.filtro!=='todas'?` · <button class="eqall" data-a="fil" data-f="todas">Ver todos</button>`:''}</p></div></div><div class="eqst">${T.map(tile).join('')}</div>${bar}${nB?`<button class="eqbaja${S.filtro==='baja'?' on':''}" data-a="fil" data-f="${S.filtro==='baja'?'todas':'baja'}" aria-pressed="${S.filtro==='baja'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Dadas de baja</span><b>${nB}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}</div>`;
   if(all.some(m=>m.ejemplo&&!m.baja))h+='<p class="note">Las máquinas marcadas "ejemplo" son datos de prueba: puedes darlas de baja cuando quieras.</p>';
   if(!all.length)return h+`<div class="empty"><svg class="eg"><use href="#maq"/></svg><h2>Registra tu primer equipo</h2><p>Cada equipo tiene su propia ficha, con su código, los de sus 6 cables, sus fotos y sus datos.</p><button class="pri" data-a="nueva">Nuevo equipo</button></div>`;
   if(S.filtro==='vence')h+=rVence();
