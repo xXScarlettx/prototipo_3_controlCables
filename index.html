@@ -514,7 +514,7 @@ const SUPABASE_URL='https://gknudrrnuyblqtlpknqq.supabase.co',SUPABASE_KEY='sb_p
 let sb=null,portal=null,me=null,SS=null,capIdx=-1,rol=null;
 try{sessionStorage.removeItem('cc-demo');sessionStorage.removeItem('cc-tst')}catch(x){}
 const staff=()=>rol==='encargado'||rol==='bodeguero';
-const libre=()=>{if(/^#(equipo|devolver|usuario)-/.test(location.hash)){try{sessionStorage.setItem('cc-libre','1')}catch(x){}return true}try{return sessionStorage.getItem('cc-libre')==='1'}catch(x){return false}};
+const libre=()=>{try{sessionStorage.removeItem('cc-libre')}catch(x){}return false};
 const cliVista=()=>!staff();
 const esMovil=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 let DLF=null;
@@ -596,7 +596,7 @@ function hojaSvg(m){
   return `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${g}</svg>`;
 }
 
-function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(h==='inicio')return['inicio'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['pubesc'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('equipo')&&staff()&&/-(C\d+|G)$/.test(rest)){const bc=rest.split('-')[0],pp=S.maq[bc]&&activo(bc);if(pp&&pp.estado==='en_uso')return['devolver',rest]}if(h.startsWith('ficha-')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='fichas'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
+function ruta(){const h=location.hash.slice(1),rest=h.split('-').slice(1).join('-').toUpperCase();if(h==='entrar')return['entrar'];if(h==='escid')return staff()?['devolver','']:['entrar'];if(h==='inicio')return['inicio'];if(rol!==null&&!staff()){if(h==='info')return['info'];if(h==='devolver')return['entrar'];if(/^(equipo|ficha|devolver|usuario)-/.test(h))return['pubeq',rest];return['inicio']}if(/^(devolver|usuario)/.test(h))return['devolver',rest];if(h.startsWith('equipo')&&staff()&&/-(C\d+|G)$/.test(rest)){const bc=rest.split('-')[0],pp=S.maq[bc]&&activo(bc);if(pp&&pp.estado==='en_uso')return['devolver',rest]}if(h.startsWith('ficha-')&&!cliVista())return['equipo',rest];if(h.startsWith('equipo'))return[cliVista()?'devolver':'equipo',rest];if(cliVista())return['devolver',''];return[h==='registro'||h==='fichas'||h==='flujo'||h==='perfiles'||h==='espacio'?h:h==='avanzado'?'espacio':'panel']}
 function render(){
   const[r,arg]=ruta();
   document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===(r==='equipo'?'panel':r==='pubesc'||r==='pubeq'?'devolver':r));a.hidden=!staff()||['flujo','inicio','info','panel','devolver','entrar'].includes(a.dataset.r)||(rol!=='encargado'&&['perfiles','espacio'].includes(a.dataset.r));if(a.dataset.r==='entrar')a.textContent=staff()?'Cuenta':'Entrar'});
@@ -632,12 +632,11 @@ function barraLista(){const q=$('#insq');if(!q)return;q.dataset.ok='1';clearInte
   q.querySelector('#inst').textContent='¡Lista!';q.querySelector('#insm').textContent='El ícono «Control cables» puede tardar hasta un minuto en aparecer en tu pantalla de inicio.';q.querySelector('#insf').hidden=false}
 window.addEventListener('appinstalled',()=>{instEv=null;if($('#insq'))barraLista();else toast('¡Lista! El ícono puede tardar hasta un minuto en aparecer.');render()});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e)));
-function rInicio(){return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
+function rInicio(){const ICLK='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',ICEQ='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+  return `<section class="lan">${logoAnim()}<p class="lansub">Control de cables</p>
   <nav class="lanb" aria-label="Opciones de entrada">
-  <a class="lbt" href="#panel" data-a="librein" data-to="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Equipos</b><small>Ver equipos y su estado</small></span></a>
-  <a class="lbt pri" href="#devolver" data-a="librein" data-to="devolver">${ICQR}<span><b>Escanear</b><small>Prestar o recibir un equipo</small></span></a>
-  <a class="lbt" href="#fichas" data-a="librein" data-to="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4M10 12h5M10 16h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Registro de fichas</b><small>Préstamos y su ficha PDF</small></span></a>
-  <a class="lbt" href="#entrar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span><b>Entrar</b><small>Encargado o bodeguero</small></span></a>
+  <a class="lbt pri" href="${staff()?'#devolver':'#escid'}">${ICQR}<span><b>Escanear</b><small>${staff()?'Prestar o recibir un equipo':'Bodeguero: te identificas una vez'}</small></span></a>
+  ${staff()?`<a class="lbt" href="#panel">${ICEQ}<span><b>Equipos</b><small>${esc((me&&me.name)||'')} · ${rol==='encargado'?'Encargado':'Bodeguero'}</small></span></a><a class="lbt" href="#entrar">${ICLK}<span><b>Mi cuenta</b><small>Cerrar sesión</small></span></a>`:`<a class="lbt" href="#entrar">${ICLK}<span><b>Entrar</b><small>Encargado: correo y contraseña</small></span></a>`}
   </nav>${enApp()?'':`<button class="lins" data-a="instalar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 18h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Instalar app en este dispositivo</button>`}<p class="lanft">Renta Electric Chile</p></section>`}
 function pubCard(m){const e=est(m),p=activo(m.code),f=okUrl(m.foto);
   return `<a class="pc s-${e.c}" href="#equipo-${esc(m.code)}"><div class="pci">${f?`<img src="${esc(f)}" alt="" loading="lazy">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}<span class="pct"><i></i>${esc(e.t)}</span></div>
@@ -653,7 +652,7 @@ function rPubEsc(){return `<div class="head phead"><h1>Escanear equipo</h1><p cl
 function rPubEq(arg){const code=(arg||'').split('-C')[0],m=S.maq[code];
   if(!m||!vivo(m))return `<div class="head"><h1>Equipo no encontrado</h1></div><section class="stage"><p class="hint">No hay un equipo con el código <b class="mono">${esc(code)}</b>. Revisa la etiqueta y vuelve a intentarlo.</p><a class="btn pri big" href="#devolver">Escanear otro</a></section>`;
   const e=est(m),p=activo(code),f=okUrl(m.foto),cab=(m.cables||[]).map(c=>`<span class="chip">${esc(c.code.split('-').pop())}</span>`).join('');
-  return `<a class="back" href="#info">← Ver todos los equipos</a><div class="head"><h1>${esc(m.nombre)}</h1></div>
+  return `<a class="back" href="#inicio">← Inicio</a><div class="head"><h1>${esc(m.nombre)}</h1></div>
   <section class="mcard peq"><div class="peqi">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}</div>
   <dl class="ddl"><div><dt>Código</dt><dd class="mono">${esc(code)}</dd></div><div><dt>Estado</dt><dd><span class="tag ${e.c}">${esc(e.t)}</span></dd></div>${p&&p.estado!=='cerrado'?`<div><dt>Entregado</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div>`:''}</dl>
   ${cab?`<div class="pcab">${cab}</div>`:''}</section>
@@ -1019,15 +1018,18 @@ function rCodigo(code){
   <div id="perr" aria-live="polite"></div><button class="pri big" data-a="pentrar" data-c="${esc(code)}">Entrar</button></section>`;
 }
 function rEntrar(){
-  if(!sb)return `<div class="head"><h1>Encargado</h1></div><p class="hint">Falta conectar Supabase.</p>`;
-  if(staff()&&me&&me.id==='libre')return `<div class="head phead"><h1>Modo bodeguero</h1></div><section class="stage"><p class="stt" style="font-size:20px">Bodeguero sin cuenta</p><p class="hint">Estás usando el panel del bodeguero sin iniciar sesión.</p><a class="btn pri big" href="#panel">Ir al panel</a><button class="gh" data-a="libreoff">Salir al inicio</button></section>`;
-  if(staff())return `<div class="head phead"><h1>Tu cuenta</h1></div><section class="stage"><p class="stt" style="font-size:20px">${esc(me&&me.name)}</p><p class="hint">Sesión de ${rol} iniciada.</p><a class="btn pri big" href="#panel">Ir al panel</a><button class="gh" data-a="salir">Cerrar sesión</button></section>`;
-  if(me)return `<div class="head"><h1>Sin permisos todavía</h1></div><section class="stage"><p class="hint">La cuenta <b>${esc(me.name)}</b> aún no tiene un rol. Pide al encargado que te asigne como <b>bodeguero</b> en Perfiles y vuelve a entrar.</p><button data-a="salir">Cerrar sesión</button></section>`;
-  return `<div class="head"><h1>Entrar</h1><p class="sum">Encargado o bodeguero</p></div><section class="stage" style="text-align:left;justify-items:stretch">
-  <label class="f">Correo<input id="lmail" type="email" autocomplete="email"></label>
-  <label class="f">Contraseña<input id="lpass" type="password" autocomplete="current-password"></label>
-  <p class="err" id="lerr"></p><button class="pri big" data-a="login">Entrar</button><button class="gh" data-a="signup">Crear cuenta nueva</button>
-  <p class="hint">La primera cuenta que se crea queda como encargada. Las siguientes quedan sin acceso hasta que el encargado las asigne como bodeguero en Perfiles.</p></section>`;
+  if(!sb)return `<div class="head"><h1>Entrar</h1></div><p class="hint">Falta conectar Supabase.</p>`;
+  if(staff())return `<div class="head phead"><h1>Tu cuenta</h1></div><section class="stage"><p class="stt" style="font-size:20px">${esc(me&&me.name)}</p><p class="hint">Sesión de ${rol} iniciada en este dispositivo.</p><a class="btn pri big" href="#panel">Ir a Equipos</a><a class="btn big" href="#devolver">Escanear</a><button class="gh" data-a="salir">Cerrar sesión</button></section>`;
+  if(me)return `<div class="head"><h1>Esperando aprobación</h1></div><section class="stage"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:46px;height:46px;color:#f5b800"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><p class="stt" style="font-size:20px">Hola, ${esc(me.name)}</p><p class="hint">Tu acceso está creado. El encargado debe aprobarte en <b>Perfiles → Hacer bodeguero</b>. Después toca «Volver a revisar».</p><button class="pri big" data-a="recheck">Volver a revisar</button><button class="gh" data-a="salir">Cerrar sesión</button></section>`;
+  const B=/^#(escid|devolver)/.test(location.hash),N=!!S.accNuevo,K=B?'PIN':'Contraseña';
+  return `<div class="head"><h1>${N?(B?'Crear mi acceso':'Crear cuenta'):(B?'Escanear':'Entrar')}</h1><p class="sum">${N?'Solo la primera vez. El encargado debe aprobarte.':(B?'Identifícate una vez en este celular: queda guardado.':'Encargado: correo y contraseña.')}</p></div><section class="stage acc" style="text-align:left;justify-items:stretch">
+  ${N?`<label class="f">Tu nombre<input id="lnom" autocomplete="name" placeholder="Juan Pérez"></label>`:''}
+  <label class="f">Correo<input id="lmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nombre@empresa.cl"></label>
+  <label class="f">${K}${B?' (6 números o más)':' (6 caracteres o más)'}<input id="lpass" type="password" ${B?'inputmode="numeric" pattern="[0-9]*"':''} autocomplete="${N?'new-password':'current-password'}"></label>
+  ${N?`<label class="f">Repite ${B?'el PIN':'la contraseña'}<input id="lpass2" type="password" ${B?'inputmode="numeric" pattern="[0-9]*"':''} autocomplete="new-password"></label>`:''}
+  <p class="err" id="lerr"></p>
+  ${N?`<button class="pri big" data-a="signup">Crear ${B?'mi acceso':'cuenta'}</button><button class="gh" data-a="accnuevo">Ya tengo acceso: entrar</button>`:`<button class="pri big" data-a="login">Entrar</button><button class="gh" data-a="accnuevo">${B?'Primera vez: crear mi acceso':'Crear cuenta nueva'}</button>`}
+  </section>`;
 }
 function sConfirmar(){
   if(!SS||SS.kind!=='reg')return;const p=S.pre[SS.pid],m=p&&S.maq[p.maquina];if(!m)return;const cabs=cablesReg(m),rg=p.regreso||{},falta=cabs.filter(c=>!rg[c.code]),cli=cliVista();
@@ -1517,10 +1519,20 @@ document.addEventListener('click',async e=>{
   case 'pentrar':{const v=($('#pcod')||{}).value||'',pe=$('#perr'),mal=t=>{if(pe)pe.innerHTML=`<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">${esc(t)}</p>`};if(!normCod(v)){mal('Escribe el código de préstamo.');break}
     if(S.demo){const p=activo(c);if(p&&p.estado==='en_uso'&&normCod(p.codigo||'')===normCod(v)){S.demoPass=c;SS=null;if(document.activeElement)document.activeElement.blur();render();toast('✓ Código aceptado (prueba)')}else mal('El código no coincide con el préstamo de prueba.');break}
     b.textContent='Revisando…';if(pe)pe.innerHTML='';const er=await abrirPortal(c,v,false);if(er){mal(er);b.textContent='Entrar'}else toast('✓ Código aceptado');break}
-  case 'login':case 'signup':{const em=($('#lmail')||{}).value||'',pw=($('#lpass')||{}).value||'',le=$('#lerr');if(!em.trim()||pw.length<6){le.textContent='Escribe tu correo y una contraseña de al menos 6 caracteres.';break}le.textContent='';b.textContent=a==='login'?'Entrando…':'Creando…';
-    const r=a==='login'?await sb.auth.signInWithPassword({email:em.trim(),password:pw}):await sb.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:BASE}});
-    if(r.error){le.textContent=r.error.message;b.textContent=a==='login'?'Entrar':'Crear cuenta nueva';break}
-    if(a==='signup'&&!r.data.session){le.style.color='var(--ok)';le.textContent='Te enviamos un correo para confirmar la cuenta. Ábrelo y después entra aquí.';b.textContent='Crear cuenta nueva'}break}
+  case 'accnuevo':S.accNuevo=!S.accNuevo;render();break;
+  case 'recheck':location.reload();break;
+  case 'login':case 'signup':{const B=/^#(escid|devolver)/.test(location.hash),em=(($('#lmail')||{}).value||'').trim().toLowerCase(),pw=($('#lpass')||{}).value||'',le=$('#lerr'),nom=(($('#lnom')||{}).value||'').trim();
+    const mal=t=>{le.style.color='';le.textContent=t};
+    if(a==='signup'&&!nom){mal('Escribe tu nombre.');break}if(!MAIL.test(em)){mal('Escribe un correo válido.');break}
+    if(pw.length<6){mal(B?'El PIN debe tener al menos 6 números.':'La contraseña debe tener al menos 6 caracteres.');break}if(B&&!/^\d+$/.test(pw)){mal('El PIN solo lleva números.');break}
+    if(a==='signup'&&pw!==(($('#lpass2')||{}).value||'')){mal(B?'Los PIN no coinciden.':'Las contraseñas no coinciden.');break}
+    le.textContent='';const t0=b.textContent;b.textContent=a==='login'?'Entrando…':'Creando…';b.disabled=true;
+    try{if(!sessionStorage.getItem('cc-volver'))sessionStorage.setItem('cc-volver',B?'#devolver':'#panel')}catch(x){}
+    const r=a==='login'?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:BASE,data:{nombre:nom}}});
+    b.disabled=false;b.textContent=t0;
+    if(r.error){mal(/invalid login/i.test(r.error.message)?'Correo o '+(B?'PIN':'contraseña')+' incorrectos.':r.error.message);break}
+    if(a==='signup'&&!r.data.session){le.style.color='var(--ok)';le.textContent='Te enviamos un correo para confirmar. Ábrelo y después entra aquí con tu '+(B?'PIN':'contraseña')+'.';S.accNuevo=false}
+    break}
   case 'salir':{await sb.auth.signOut({scope:'local'});location.hash='entrar';break}
   case 'vercod':sCodigo(pid);break;
   case 'vfic':sVerFicha(pid);break;
@@ -1530,7 +1542,7 @@ document.addEventListener('click',async e=>{
   case 'insok':{clearInterval(barT);const q=$('#insq');if(q)q.remove();break}
   case 'librein':{e.preventDefault&&e.preventDefault();try{sessionStorage.setItem('cc-libre','1')}catch(x){}location.hash='#'+(b.dataset.to||'panel');location.reload();break}
   case 'libreoff':{try{sessionStorage.removeItem('cc-libre')}catch(x){}location.hash='#inicio';location.reload();break}
-  case 'pubent':{try{sessionStorage.setItem('cc-volver','#equipo-'+c)}catch(x){}location.hash='#entrar';break}
+  case 'pubent':{try{sessionStorage.setItem('cc-volver','#equipo-'+c)}catch(x){}location.hash='#escid';break}
   case 'mir':{const v=(($('#mcod')||{}).value||'').toUpperCase().replace(/\s+/g,''),me_=$('#merr');if(!/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(v)){if(me_)me_.innerHTML='<p class="stt bad">✗ Vuelve a intentarlo</p><p class="msg e">Escribe el código tal como aparece en la etiqueta, por ejemplo M001.</p>';break}location.hash='equipo-'+v;break}
   case 'escini':{const ok=c=>/^[A-Z0-9]{2,12}(-[A-Z0-9]{1,6})?$/.test(c);abrirScanner({texto:'Escanea el QR de un cable del equipo',onCode:c=>ok(c)?{ok:true,msg:'✓ '+c}:{ok:false,msg:'Ese QR no es de esta plataforma.'},listo:c=>{location.hash='equipo-'+c},fallback:msg=>{toast(msg);S.scanIni=true;const cam=$('#cam');cam.value='';cam.click()}});break}
   case 'salnuevas':{if(!SS||SS.kind!=='sal')break;SS.fotos={};SS.stage={k:'inicio'};const r=$('#salref');if(r)r.remove();const f=$('#sh .fotos');if(f){f.hidden=false;f.innerHTML=bloqueFotos()}break}
@@ -1719,7 +1731,7 @@ async function abrirPortal(maq,codigo,silencioso){
 function intentarPortal(){if(!sb||S.demo||!cliVista())return;const maq=maqDeHash();if(!maq||(portal&&portal.maquina===maq))return;let c=null;try{c=localStorage.getItem('cod-'+maq)}catch(e){}if(c)abrirPortal(maq,c,true)}
 async function aplicarSesion(s){
   if(s){const u=await sb.auth.getUser();if(u.error&&(u.error.status===403||/session/i.test(u.error.message||''))){await sb.auth.signOut({scope:'local'});toast('Tu sesión se cerró. Vuelve a entrar con tu correo.');s=null}}
-  if(s){const r=await sb.rpc('reclamar_encargado');if(r.data===true)rol='encargado';else{const r2=await sb.rpc('es_bodeguero');rol=r2.data===true?'bodeguero':'cliente'}me={id:s.user.id,name:s.user.email,avatarUrl:(s.user.user_metadata&&s.user.user_metadata.avatar)||''}}
+  if(s){const r=await sb.rpc('reclamar_encargado');if(r.data===true)rol='encargado';else{const r2=await sb.rpc('es_bodeguero');rol=r2.data===true?'bodeguero':'cliente'}me={id:s.user.id,name:(s.user.user_metadata&&s.user.user_metadata.nombre)||s.user.email,avatarUrl:(s.user.user_metadata&&s.user.user_metadata.avatar)||''}}
   else{rol='cliente';me=null;S.maq={};S.pre={};canal&&sb.removeChannel(canal);canal=null}
   if(rol==='cliente'&&libre()){rol='bodeguero';me={id:'libre',name:'Bodeguero (sin cuenta)',avatarUrl:''}}
   S.ready=false;
