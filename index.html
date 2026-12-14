@@ -338,6 +338,18 @@ button.li{font:inherit;width:100%;text-align:left;justify-content:flex-start;whi
 .fdhint{position:fixed;right:calc(max(3vw,18px) + 66px);bottom:calc(max(24px,env(safe-area-inset-bottom)) + 84px);z-index:6;background:#0a2a52;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;border-left:3px solid #f5b800;animation:fdh .25s ease-out}.fdhint[hidden]{display:none}
 @keyframes fdh{from{opacity:0;transform:translateX(8px)}}
 .fab.fabx{background:light-dark(#fff,#1b2a42);color:var(--ink);border:2px solid var(--line);font-size:30px}
+.eqhead{display:block!important}.eqhead>*{width:100%;box-sizing:border-box}.eqhead .eqhr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.eqhead h1{margin:0}
+.eqtot{margin:2px 0 0;color:var(--mute);font-size:14px}.eqall{background:none!important;border:0!important;min-height:0;padding:0;font-size:14px;color:var(--ink);text-decoration:underline;font-weight:500}
+.eqhead .tstbtn{border-radius:999px;min-height:32px;padding:4px 12px 4px 9px;font-size:13px;flex:none}
+.eqst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}@media(min-width:761px){.eqst{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.eqt{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center;gap:0!important;min-height:64px!important;padding:8px 12px!important;border-radius:12px!important;text-align:left;white-space:normal!important;transition:transform .12s,box-shadow .12s}
+.eqt b{font-size:24px;line-height:1.15;font-weight:700}.eqt span{font-size:13px;font-weight:500}.eqt:active{transform:scale(.97)}
+.eqt-ok{background:light-dark(#e6f6ed,#12301f)!important;border:1px solid light-dark(#b5e2c7,#1f5a39)!important;color:light-dark(#11663a,#7fe0ad)!important}
+.eqt-use{background:light-dark(#fdf3d6,#33290c)!important;border:1px solid light-dark(#f0d98b,#6b5414)!important;color:light-dark(#7a5a00,#f5c542)!important}
+.eqt-bad{background:light-dark(#fbe7e7,#3a1616)!important;border:1px solid light-dark(#f0bcbc,#6e2626)!important;color:light-dark(#9b1f1f,#f39a9a)!important}
+.eqt-fic{background:light-dark(#fdeedd,#3a230e)!important;border:1px solid light-dark(#f2cda2,#6e4417)!important;color:light-dark(#8a4a0c,#f3a55a)!important}
+.eqt.on{box-shadow:0 0 0 2px currentColor}
+.eqbar{display:flex;height:6px;border-radius:9px;overflow:hidden;margin-top:12px;background:var(--line)}.eqbar i{display:block}.eqb-ok{background:#22b36b}.eqb-use{background:#f5b800}.eqb-bad{background:#e24b4a}.eqb-fic{background:#f08a24}
 .phead{background:light-dark(#ffffff,#0b1424)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid var(--line);border-left:4px solid #f5b800;border-radius:12px;padding:12px 16px!important;margin-bottom:16px!important}
 .phead h1,.phead a{color:var(--ink)!important;text-shadow:none!important}.phead .back{color:var(--mute)!important}.phead .sum span{color:var(--ink)!important}
 .fil button.on,html.vidrio .fil button.on{background:#0a2a52!important;color:#fff!important;font-weight:600!important;box-shadow:inset 4px 0 0 #f5b800}.fil button.on em{color:#f5b800!important}
@@ -654,7 +666,11 @@ function rSide(){
 function rPanel(){
   const all=Object.values(S.maq).filter(vivo).sort((a,b)=>(a.n||0)-(b.n||0));
   const ms=all.filter(m=>pasa(m,S.filtro)),c=k=>all.filter(m=>pasa(m,k)).length;
-  let h=`<div class="head phead"><h1>Equipos</h1><p class="sum"><span><i class="d ok"></i>${pl(c('libre'),'disponible','disponibles')}</span><span><i class="d use"></i>${c('uso')} en uso</span><span><i class="d bad"></i>${c('prob')} con problema</span>${all.filter(m=>est(m).k==='ficha').length?`<span><i class="d fic"></i>${all.filter(m=>est(m).k==='ficha').length} ficha incompleta</span>`:''}</p><button class="tstbtn" data-a="tstask" title="Modo prueba (protegido)" aria-label="Modo prueba, pide contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prueba</span></button></div>`;
+  const nF=all.filter(m=>est(m).k==='ficha').length,nT=all.filter(m=>!m.baja).length;
+  const T=[['libre',c('libre'),c('libre')===1?'Disponible':'Disponibles','ok'],['uso',c('uso'),'En uso','use'],['prob',c('prob'),'Con problema','bad'],['ficha',nF,'Ficha incompleta','fic']];
+  const tile=([k,n,t,cl])=>`<button class="eqt eqt-${cl}${S.filtro===k?' on':''}" data-a="fil" data-f="${S.filtro===k?'todas':k}" aria-pressed="${S.filtro===k}"><b>${n}</b><span>${t}</span></button>`;
+  const bar=nT?`<div class="eqbar" aria-hidden="true">${T.filter(x=>x[1]).map(([k,n,t,cl])=>`<i class="eqb-${cl}" style="flex:${n}"></i>`).join('')}</div>`:'';
+  let h=`<div class="head phead eqhead"><div class="eqhr"><div><h1>Equipos</h1><p class="eqtot">${pl(nT,'equipo','equipos')} en total${S.filtro!=='todas'?` · <button class="eqall" data-a="fil" data-f="todas">Ver todos</button>`:''}</p></div><button class="tstbtn" data-a="tstask" title="Modo prueba (protegido)" aria-label="Modo prueba, pide contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Prueba</span></button></div><div class="eqst">${T.map(tile).join('')}</div>${bar}</div>`;
   if(all.some(m=>m.ejemplo&&!m.baja))h+='<p class="note">Las máquinas marcadas "ejemplo" son datos de prueba: puedes darlas de baja cuando quieras.</p>';
   if(!all.length)return h+`<div class="empty"><svg class="eg"><use href="#maq"/></svg><h2>Registra tu primer equipo</h2><p>Cada equipo tiene su propia ficha, con su código, los de sus 6 cables, sus fotos y sus datos.</p><button class="pri" data-a="nueva">Nuevo equipo</button></div>`;
   if(S.filtro==='vence')h+=rVence();
