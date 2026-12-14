@@ -541,7 +541,7 @@ const activo=c=>Object.values(S.pre).filter(p=>p.maquina===c&&ACT.includes(p.est
 function est(m){
   if(m.baja)return{k:'baja',t:'Dada de baja',c:'off'};
   const p=activo(m.code);
-  if(!p)return !m.ejemplo&&!fichaOk(m)?{k:'ficha',t:'Ficha incompleta',c:'bad'}:{k:'libre',t:'Disponible',c:'ok'};
+  if(!p)return !m.ejemplo&&(!fichaOk(m)||borr(m))?{k:'ficha',t:fichaOk(m)?'Ficha sin guardar':'Ficha incompleta',c:'bad'}:{k:'libre',t:'Disponible',c:'ok'};
   if(p.estado==='incidencia')return{k:'prob',t:'Incidencia',c:'bad',p};
   if(p.estado==='por_revisar')return{k:'rev',t:'Por revisar',c:'use',p};
   const d=dias(hoy(),p.devolucion);
@@ -713,7 +713,7 @@ const scopeFotos=()=>SS&&SS.kind==='sal'?'#sh':'#main';
 const ALT=c=>'';
 function etapa(){
   const F=fotosDe();if(!F)return '';const{its,fotos}=F,st=SS.stage,c=its.find(x=>x.code===st.code),pend=its.filter(x=>!fotos[x.code]),sig=pend[0],soloCables=false;
-  const fin=SS.kind==='reg'?'Ya puedes enviar la devolución.':SS.kind==='sal'?'Ya puedes confirmar la entrega.':'El equipo ya se puede prestar.';
+  const fin=SS.kind==='reg'?'Ya puedes enviar la devolución.':SS.kind==='sal'?'Ya puedes confirmar la entrega.':borr(S.maq[SS.code])?'Ahora guarda la ficha para dejar el equipo disponible.':'El equipo ya se puede prestar.';
   if(st.k==='ocupado')return '<p class="stt">Revisando la foto…</p><p class="hint">Buscando el código QR de la etiqueta.</p>'+VISOR;
   if(st.k==='listo'&&c){const u=fotos[c.code]&&okUrl(fotos[c.code].url);
     return `<p class="stt ok">Listo</p>${u?`<img class="sfoto" src="${esc(u)}" alt="Foto de ${esc(c.nombre)}">`:''}<p class="sub2"><b>${esc(c.nombre)}</b> · <span class="mono">${esc(c.code)}</span> ${st.ya?'ya está ingresado':'quedó ingresado'}${st.otro?`. Pediste ${esc(st.otro)}, pero la foto era de esta etiqueta.`:''}</p>
@@ -841,6 +841,7 @@ function rDevolver(arg){
 const CAMPOS=[['nombre','Nombre del equipo','Generador portátil 5 kW'],['marca','Marca','Honda'],['modelo','Modelo','EU70is'],['serie','N° de serie del fabricante','EAMJ-1234567'],['ubicacion','Ubicación en bodega','Estante B, nivel 2']];
 function dr(m){if(!S.dr||S.dr.code!==m.code)S.dr={code:m.code,dirty:false,v:{nombre:m.nombre,...(m.datos||{})},c:Object.fromEntries((m.cables||[]).map(c=>[c.code,{nombre:c.nombre,desc:c.desc||''}]))};return S.dr}
 const fichaOk=m=>fotoItems(m).every(x=>m.ref&&m.ref[x.code]);
+const borr=m=>!!(m&&m.datos&&m.datos.borrador);
 function rFicha(arg){
   const code=(arg||'').split('-')[0],foco=arg&&arg.includes('-')?arg:null,m=S.maq[code],back='<a class="back" href="#panel">← Panel</a>';
   if(m&&!vivo(m))return `<div class="head phead">${back}<h1>${esc(m.nombre)}</h1></div><p class="empty1">Este equipo fue eliminado. Su historial de préstamos sigue en <a href="#registro">Registro</a>.</p>`;
@@ -850,7 +851,7 @@ function rFicha(arg){
   if(SS.hash!==location.hash){SS.hash=location.hash;if(foco&&its.some(x=>x.code===foco))SS.stage=ref[foco]?{k:'listo',code:foco,ya:true}:{k:'obj',code:foco}}
   const n=fits.filter(x=>ref[x.code]).length,f=okUrl(m.foto)||okUrl(ref[m.code]&&ref[m.code].url);
   let acc='';
-  if(e.k==='ficha')acc=`<p class="hint" style="margin:0">${fits.length-n===1?'Falta':'Faltan'} ${pl(fits.length-n,'foto','fotos')} de registro para poder prestarlo.</p>`;
+  if(e.k==='ficha')acc=n>=fits.length?`<button class="pri" data-a="fguardar" data-c="${C}">Guardar ficha</button><p class="hint" style="margin:8px 0 0">Revisa los datos y guarda la ficha para dejar el equipo disponible.</p>`:`<p class="hint" style="margin:0">${fits.length-n===1?'Falta':'Faltan'} ${pl(fits.length-n,'foto','fotos')} de registro. Después guarda la ficha para poder prestarlo.</p>`;
   else if(e.k==='libre')acc=`<button class="pri" id="bprest" data-a="prestar" data-c="${C}" ${D.dirty?'hidden':''}>Prestar</button><p class="hint" id="bprestw" style="margin:0" ${D.dirty?'':'hidden'}>Guarda los datos del equipo antes de prestarlo.</p>`;
   else if(e.k==='rev')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(p&&p.estado==='incidencia')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
@@ -1525,8 +1526,16 @@ document.addEventListener('click',async e=>{
   case 'gdatos':{const d=S.dr,m=d&&S.maq[d.code];if(!m)break;const nom=(d.v.nombre||'').trim();if(!nom){$('#ferr').textContent='El equipo necesita un nombre.';const i=document.querySelector('[data-fd=nombre]');if(i)i.focus();break}
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     popSeg('gdq',`${AVIC}<p>¿Deseas guardar los datos del equipo?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(nom)}</p><small>Los cambios quedarán en la ficha y podrás prestar el equipo.</small><div class="shf" style="margin-top:14px"><button data-a="segno">Cancelar</button><button class="pri" data-a="gdatosok">Guardar</button></div>`);break}
+  case 'fguardar':{const m=S.maq[c];if(!m)break;const d=S.dr&&S.dr.code===c?S.dr:null,nom=((d?d.v.nombre:m.nombre)||'').trim();
+    if(!nom){const fe=$('#ferr');if(fe)fe.textContent='El equipo necesita un nombre.';const i=document.querySelector('[data-fd=nombre]');if(i)i.focus();break}
+    if(!fichaOk(m)){toast('Faltan fotos de registro');break}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    const q=popSeg('fgq',`${AVIC}<p>¿Deseas guardar la ficha del equipo?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(nom)}</p><small>Se guardan los datos y las fotos de registro, y el equipo quedará disponible para prestar.</small><div class="shf" style="margin-top:14px"><button data-a="segno">Cancelar</button><button class="pri" data-a="fguardarok">Guardar</button></div>`);q.dataset.c=c;break}
+  case 'fguardarok':{const q=$('#fgq');const c2=q&&q.dataset.c;if(q)q.remove();const m=S.maq[c2];if(!m)break;const d=S.dr&&S.dr.code===c2?S.dr:null;let o={...m,datos:{...(m.datos||{}),borrador:false}};
+    if(d){const tx=k=>(d.v[k]||'').trim();o.nombre=tx('nombre')||m.nombre;o.datos={...o.datos,marca:tx('marca'),modelo:tx('modelo'),serie:tx('serie'),ubicacion:tx('ubicacion'),notas:tx('notas'),politicas:tx('politicas')};
+      o.cables=(m.cables||[]).map((cb,k)=>{const x=d.c[cb.code]||{};return{...cb,nombre:(x.nombre??cb.nombre??'').trim()||('Cable '+(k+1)),desc:(x.desc??cb.desc??'').trim()}})}
+    S.dr=null;if(await put('maquinas',m.code,o)){toast(`Ficha guardada: ${m.code} quedó disponible`);render()}break}
   case 'gdatosok':{const q=$('#gdq');if(q)q.remove();const d=S.dr,m=d&&S.maq[d.code];if(!m)break;const nom=(d.v.nombre||'').trim();if(!nom)break;
-    const tx=k=>(d.v[k]||'').trim(),datos={marca:tx('marca'),modelo:tx('modelo'),serie:tx('serie'),ubicacion:tx('ubicacion'),notas:tx('notas'),politicas:tx('politicas')};
+    const tx=k=>(d.v[k]||'').trim(),datos={...(m.datos||{}),marca:tx('marca'),modelo:tx('modelo'),serie:tx('serie'),ubicacion:tx('ubicacion'),notas:tx('notas'),politicas:tx('politicas')};
     const cables=(m.cables||[]).map((c,k)=>{const x=d.c[c.code]||{};return{...c,nombre:(x.nombre??c.nombre??'').trim()||('Cable '+(k+1)),desc:(x.desc??c.desc??'').trim()}});
     S.dr=null;if(await put('maquinas',m.code,{...m,nombre:nom,datos,cables}))toast('Datos guardados');render();break}
   case 'foto':{if(!SS)break;const it=SS.items[+i];if(it.busy)break;capIdx=+i;const cam=$('#cam');cam.value='';cam.click();break}
@@ -1537,7 +1546,7 @@ document.addEventListener('click',async e=>{
   case 'registrar':{const nom=$('#nnom').value.trim();if(!nom){$('#nerr').textContent='Escribe el nombre del equipo.';$('#nnom').focus();break}
     const n=Object.values(S.maq).reduce((x,m)=>Math.max(x,m.n||0),S.ultN||0)+1,code='M'+String(n).padStart(3,'0');
     const cables=[1,2,3,4,5,6].map(k=>({code:code+'-C'+k,nombre:'Cable '+k,desc:''}));cerrar();
-    if(await put('maquinas',code,{code,n,nombre:nom,cables,datos:{},ref:{},baja:false,creada:Date.now(),creadaPor:(me&&me.id)||null})){location.hash='equipo-'+code;toast(code+' creado: ingresa sus fotos y datos')}break}
+    if(await put('maquinas',code,{code,n,nombre:nom,cables,datos:{borrador:true},ref:{},baja:false,creada:Date.now(),creadaPor:(me&&me.id)||null})){location.hash='equipo-'+code;toast(code+' creado: ingresa sus fotos y datos')}break}
   case 'dlbajar':{if(!DLF)break;bajarArchivo(DLF.u,DLF.filename);const q=$('#dlq');if(q)q.remove();toast('Descargando… búscalo en Descargas o en Archivos');break}
   case 'dlcomp':{if(!DLF||!DLF.fi)break;try{await navigator.share({files:[DLF.fi],title:DLF.filename});const q=$('#dlq');if(q)q.remove()}catch(er){if(!er||er.name!=='AbortError')toast('No se pudo compartir. Prueba con Descargar o Abrir.')}break}
   case 'desc':{const m=S.maq[c];if(!m||!dl)break;const t0=b.textContent;b.textContent='Armando el PDF…';b.disabled=true;try{const bl=await pdfEtiquetas(m);const rr=await dl.save({filename:`etiquetas-${m.code}.pdf`,data:bl});if(rr.status==='saved')toast('Etiquetas descargadas en PDF')}catch(er){if(!er||er.code!=='declined'){const d=$('#derr');if(d)d.textContent=(er&&er.message)||'No se pudo descargar.'}}b.textContent=t0;b.disabled=false;break}
