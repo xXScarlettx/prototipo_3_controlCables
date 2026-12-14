@@ -1561,12 +1561,16 @@ document.addEventListener('click',async e=>{
   case 'desc':{const m=S.maq[c];if(!m||!dl)break;const t0=b.textContent;b.textContent='Armando el PDF…';b.disabled=true;try{const bl=await pdfEtiquetas(m);const rr=await dl.save({filename:`etiquetas-${m.code}.pdf`,data:bl});if(rr.status==='saved')toast('Etiquetas descargadas en PDF')}catch(er){if(!er||er.code!=='declined'){const d=$('#derr');if(d)d.textContent=(er&&er.message)||'No se pudo descargar.'}}b.textContent=t0;b.disabled=false;break}
   case 'entregar':{if(!SS)break;const cli=$('#fcli').value.trim(),en=$('#fent').value,dv=$('#fdev').value,er=[];
     const mail=(($('#fmail')||{}).value||'').trim().toLowerCase();if(mail&&!MAIL.test(mail))er.push('Revisa el correo de quien recibe.');
-    if(!cli)er.push('Escribe quién recibe el equipo.');if(!en||!dv)er.push('Completa las dos fechas.');else if(dv<en)er.push('La devolución no puede ser antes de la entrega.');
+    if(!en||!dv)er.push('Completa las dos fechas.');else if(dv<en)er.push('La devolución no puede ser antes de la entrega.');
     const FS=fotosDe(),falta=FS.its.filter(x=>!FS.fotos[x.code]);if(falta.length)er.push('Falta la foto de: '+falta.map(x=>x.nombre).join(', ')+'.');
-    if(er.length){$('#cerr').textContent=er.join(' ');break}
-    const m=S.maq[SS.code],sal={...FS.fotos};const id='P'+Date.now().toString(36);
-    cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli,correo:mail||null,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,envios:{prestado_por:(me&&me.name)||null},creado:Date.now()});
+    if(er.length){$('#cerr').textContent=er.join(' ');break}$('#cerr').textContent='';
+    if((!cli||!mail)&&!SS.okSin){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const F=[];if(!cli)F.push(['fcli','Nombre de quien recibe']);if(!mail)F.push(['fmail','Correo']);
+      const q=popSeg('psq',`${AVIC}<p>¿Prestar sin ${F.length>1?'estos datos':'este dato'}?</p><small>No escribiste:</small><dl class="fgdl">${F.map(([,l])=>`<div><dt>${l}</dt><dd><b style="color:var(--bad,#b3261e)">Vacío</b></dd></div>`).join('')}</dl>${!cli?'<small style="margin-top:8px">Si sigues, el préstamo queda como «Sin nombre» en el Registro.</small>':''}<div class="shf" style="margin-top:14px"><button data-a="pscompletar">Completar</button><button class="pri" data-a="psigual">Prestar igual</button></div>`);q.dataset.k=F[0][0];break}
+    SS.okSin=false;const m=S.maq[SS.code],sal={...FS.fotos};const id='P'+Date.now().toString(36);
+    cerrar();const okp=await put('prestamos',id,{id,maquina:m.code,cliente:cli||'Sin nombre',correo:mail||null,entrega:en,devolucion:dv,estado:'en_uso',codigo:generarCodigo(),salida:sal,envios:{prestado_por:(me&&me.name)||null},creado:Date.now()});
     if(sal[m.code])await put('maquinas',m.code,{...m,foto:sal[m.code].url});if(okp){location.hash='#equipo-'+m.code;toast(`${m.code} quedó prestado`)}break}
+  case 'pscompletar':{const q=$('#psq'),k=q&&q.dataset.k;if(q)q.remove();const i=k&&$('#'+k);if(i){i.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>i.focus(),350)}break}
+  case 'psigual':{const q=$('#psq');if(q)q.remove();if(!SS||SS.kind!=='sal')break;SS.okSin=true;const bt=document.querySelector('#sh [data-a=entregar]');if(bt)bt.click();break}
   case 'enviar':sConfirmar();break;
   case 'pver':{const inp=$('#pclave'),er=$('#pperr'),v=inp?inp.value:'';if(!v){er.textContent='Escribe la contraseña.';inp.focus();break}
     if(S.local||!sb){er.textContent='Este apartado necesita la conexión con Supabase.';break}
