@@ -1533,7 +1533,7 @@ document.addEventListener('click',async e=>{
   case 'fguardarok':{const q=$('#fgq');const c2=q&&q.dataset.c;if(q)q.remove();const m=S.maq[c2];if(!m)break;const d=S.dr&&S.dr.code===c2?S.dr:null;let o={...m,datos:{...(m.datos||{}),borrador:false}};
     if(d){const tx=k=>(d.v[k]||'').trim();o.nombre=tx('nombre')||m.nombre;o.datos={...o.datos,marca:tx('marca'),modelo:tx('modelo'),serie:tx('serie'),ubicacion:tx('ubicacion'),notas:tx('notas'),politicas:tx('politicas')};
       o.cables=(m.cables||[]).map((cb,k)=>{const x=d.c[cb.code]||{};return{...cb,nombre:(x.nombre??cb.nombre??'').trim()||('Cable '+(k+1)),desc:(x.desc??cb.desc??'').trim()}})}
-    S.dr=null;if(await put('maquinas',m.code,o)){toast(`Ficha guardada: ${m.code} quedó disponible`);render()}break}
+    S.dr=null;if(await put('maquinas',m.code,o)){location.hash='#panel';render();toast(`Ficha guardada: ${m.code} quedó disponible`)}break}
   case 'gdatosok':{const q=$('#gdq');if(q)q.remove();const d=S.dr,m=d&&S.maq[d.code];if(!m)break;const nom=(d.v.nombre||'').trim();if(!nom)break;
     const tx=k=>(d.v[k]||'').trim(),datos={...(m.datos||{}),marca:tx('marca'),modelo:tx('modelo'),serie:tx('serie'),ubicacion:tx('ubicacion'),notas:tx('notas'),politicas:tx('politicas')};
     const cables=(m.cables||[]).map((c,k)=>{const x=d.c[c.code]||{};return{...c,nombre:(x.nombre??c.nombre??'').trim()||('Cable '+(k+1)),desc:(x.desc??c.desc??'').trim()}});
