@@ -385,6 +385,15 @@ html.oscuro .tkt{background:#241e0c;color:#f5e3a8}
 .volver:hover{transform:translateX(-2px)}.volver svg{width:22px;height:22px}
 .vfb{display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
 .pjs{max-height:70vh;overflow:auto;background:#2b2f36;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:10px;-webkit-overflow-scrolling:touch}
+.pv{background:#525659;border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,.25)}
+.pvbar{display:flex;align-items:center;gap:4px;background:#323639;color:#f1f3f4;padding:6px 8px;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.4);position:relative;z-index:1}
+.pvbar .pvb{background:none;border:0;color:#f1f3f4;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;display:inline-grid;place-items:center;flex:none}
+.pvbar .pvb svg{width:20px;height:20px}.pvbar .pvb:active,.pvbar .pvb:hover{background:rgba(255,255,255,.14)}
+.pvpg,.pvz{background:#191b1c;padding:4px 8px;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap}.pvz{min-width:50px;text-align:center}
+.pvsep{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px}.pvsp{flex:1}
+.pv .pjs{background:#525659;border-radius:0;max-height:70vh;align-items:stretch;padding:12px 10px}
+.pv .pjp{display:block;text-align:center}.pv .pjp canvas{max-width:none;display:block;margin:0 auto;border-radius:0}
+.pv .pjp figcaption{color:#e8eaed;margin-top:4px}
 .pjp{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}.pjp canvas{background:#fff;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:100%;height:auto}.pjp figcaption{font-size:12px;color:#c9d3e0}
 .lins{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;min-height:48px;border-radius:14px;background:transparent;border:1.5px dashed #0a2a52;color:#0a2a52;font-weight:600}
 html.oscuro .lins{border-color:#f5b800;color:#f5b800}.lins svg{width:20px;height:20px}
@@ -1122,14 +1131,23 @@ function rFichas(){const ps=Object.values(S.pre).sort((a,b)=>b.creado-a.creado);
   return h+`<div class="regtab"><table class="tb stack"><thead><tr><th>Máquina</th><th>Cliente</th><th>Entregada</th><th>Devolución</th><th>Resultado</th></tr></thead><tbody>${filas}</tbody></table></div>`}
 const tagRes=p=>`<span class="tag ${rcol(p)}">${resultado(p)}</span>`;
 let pdfjsP=null;const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-function cargarPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfjsP)return pdfjsP;pdfjsP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}catch(e){}ok(window.pdfjsLib)};s.onerror=()=>{pdfjsP=null;ko(new Error('No se pudo cargar el visor de PDF.'))};document.head.appendChild(s)});return pdfjsP}
+function cargarPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfjsP)return pdfjsP;pdfjsP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';const r=await fetch(PDFJS+'pdf.worker.min.js');if(r.ok){pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}))}}catch(e){}ok(window.pdfjsLib)};s.onerror=()=>{pdfjsP=null;ko(new Error('No se pudo cargar el visor de PDF.'))};document.head.appendChild(s)});return pdfjsP}
 const visorNativo=()=>navigator.pdfViewerEnabled!==false&&!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-async function verPdf(d,blob,u,extra){if(!d)return;if(visorNativo()){d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe>`+(extra||'');return}
-  d.innerHTML=`<div class="pjs" role="document" aria-label="Vista previa de la ficha PDF"><p class="hint" style="padding:18px;text-align:center;color:#ccd">Mostrando el PDF…</p></div>`+(extra||'');const box=d.querySelector('.pjs');
-  try{const lib=await cargarPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;box.innerHTML='';const W=Math.max(280,box.clientWidth-16),dpr=Math.min(2,window.devicePixelRatio||1);
-    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),sc=W/v0.width,vp=pg.getViewport({scale:sc*dpr});const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=W+'px';c.setAttribute('aria-label','Página '+i+' de '+doc.numPages);
-      const f=document.createElement('figure');f.className='pjp';f.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=`Página ${i} de ${doc.numPages}`;f.appendChild(cap);box.appendChild(f);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
-  catch(e){box.innerHTML='<p class="err" style="padding:12px">No se pudo mostrar el PDF aquí. Usa Abrir o Descargar PDF.</p>'}}
+async function verPdf(d,blob,u,extra,nombre){if(!d)return;if(visorNativo()){d.innerHTML=`<iframe src="${u}#view=FitH" title="Vista previa de la ficha PDF"></iframe>`+(extra||'');return}
+  const IC={menos:'<path d="M5 12h14"/>',mas:'<path d="M12 5v14M5 12h14"/>',ajus:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',bajar:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',abrir:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'},ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+  d.innerHTML=`<div class="pv"><div class="pvbar"><span class="pvpg"><b class="pvn">–</b> / <span class="pvt">–</span></span><span class="pvsep"></span><button type="button" class="pvb" data-pv="menos" aria-label="Alejar">${ico('menos')}</button><span class="pvz">100%</span><button type="button" class="pvb" data-pv="mas" aria-label="Acercar">${ico('mas')}</button><button type="button" class="pvb" data-pv="ajus" aria-label="Ajustar al ancho">${ico('ajus')}</button><span class="pvsp"></span><button type="button" class="pvb" data-pv="bajar" aria-label="Descargar">${ico('bajar')}</button><a class="pvb" href="${u}" target="_blank" rel="noopener" aria-label="Abrir en otra pestaña">${ico('abrir')}</a></div><div class="pjs" role="document" aria-label="Vista previa de la ficha PDF"><p class="hint" style="padding:18px;text-align:center;color:#e8eaed">Mostrando el PDF…</p></div></div>`+(extra||'');
+  const pv=d.querySelector('.pv'),box=pv.querySelector('.pjs');let Z=1,W=280;const cvs=[];
+  const zoom=z=>{Z=Math.max(.5,Math.min(3,Math.round(z*100)/100));cvs.forEach(c=>c.style.width=(W*Z)+'px');pv.querySelector('.pvz').textContent=Math.round(Z*100)+'%'};
+  const pagAct=()=>{const figs=box.querySelectorAll('.pjp');if(!figs.length)return;const top=box.getBoundingClientRect().top;let n=1;figs.forEach((f,k)=>{if(f.getBoundingClientRect().top-top<box.clientHeight*.45)n=k+1});pv.querySelector('.pvn').textContent=n};
+  box.addEventListener('scroll',pagAct,{passive:true});
+  pv.querySelector('.pvbar').addEventListener('click',async e=>{const b=e.target.closest('[data-pv]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.pv;
+    if(k==='menos')zoom(Z-.25);else if(k==='mas')zoom(Z+.25);else if(k==='ajus')zoom(1);
+    else if(k==='bajar'&&dl){try{const r=await dl.save({filename:nombre||'ficha.pdf',data:blob});if(r.status==='saved')toast('Ficha descargada')}catch(x){toast('No se pudo descargar. Usa Abrir.')}}});
+  try{const lib=await cargarPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;box.innerHTML='';W=Math.max(260,box.clientWidth-20);const dpr=Math.min(2,window.devicePixelRatio||1);
+    pv.querySelector('.pvt').textContent=doc.numPages;pv.querySelector('.pvn').textContent=1;
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),sc=Math.min(W/v0.width*dpr*1.5,2000/v0.width),vp=pg.getViewport({scale:sc});const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=(W*Z)+'px';c.setAttribute('aria-label','Página '+i+' de '+doc.numPages);cvs.push(c);
+      const f=document.createElement('figure');f.className='pjp';f.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=`${i}`;f.appendChild(cap);box.appendChild(f);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+  catch(e){console.warn('verPdf',e);box.innerHTML='<p class="err" style="padding:12px;color:#ffb4a8">No se pudo mostrar el PDF aquí. Usa Abrir o Descargar.</p>'}}
 async function sVerFicha(id){const p=S.pre[id];if(!p)return;const m=S.maq[p.maquina],nom=m?m.nombre:p.maquina,fe=p.entrega||'';
   abrir(`<div class="shh"><h2>Ficha del préstamo</h2>${X}</div><p class="sub">${esc(p.maquina)} · ${esc(nom)}${p.cliente?' · '+esc(p.cliente):''}</p>
   <dl class="mdl">${p.correo?`<div><dt>Correo</dt><dd style="word-break:break-all">${esc(p.correo)}</dd></div>`:''}<div><dt>Entregada</dt><dd>${fF(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fF(p.devolucion)}</dd></div><div><dt>Resultado</dt><dd>${tagRes(p)}</dd></div><div><dt>Archivo</dt><dd class="mono">ficha-${esc(p.maquina)}-${esc(fe)}.pdf</dd></div></dl>
@@ -1599,7 +1617,7 @@ document.addEventListener('click',async e=>{
   case 'rvver':{const p=S.pre[pid],d=$('#rvpdf');if(!p||!d)break;if(!d.hidden){d.hidden=true;d.innerHTML='';b.textContent='Ver ficha PDF';break}
     d.hidden=false;d.innerHTML='<p class="hint" style="padding:18px;text-align:center">Armando la ficha…</p>';b.textContent='Ocultar ficha';d.scrollIntoView({block:'start',behavior:'smooth'});
     try{const blob=await pdfPrestamo(pid);const u=URL.createObjectURL(blob);if(d.hidden)break;
-      await verPdf(d,blob,u,`<div class="vfb"><a class="btn" href="${u}" target="_blank" rel="noopener">Abrir</a>${dl?`<button class="pri" data-a="pdf" data-p="${esc(pid)}">Descargar PDF</button>`:''}</div>`)}
+      await verPdf(d,blob,u,'',`ficha-${p.maquina}-${p.entrega}.pdf`)}
     catch(er){d.innerHTML='<p class="err" style="padding:12px">No se pudo armar la ficha: '+esc((er&&er.message)||'')+'</p>'}break}
   case 'okconf':{const q=$('#okq');if(!q)break;const pid2=q.dataset.pid,nota2=q.dataset.nota||'';q.remove();await darOK(pid2,nota2);break}
   case 'okpw':{const q=$('#okq'),i=$('#okpwin'),er=$('#okpwerr');if(!q||!i)break;if(!i.value){er.textContent='Escribe la contraseña.';i.focus();break}
