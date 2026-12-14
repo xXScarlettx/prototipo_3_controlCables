@@ -294,7 +294,7 @@ dl{margin:0;display:grid;gap:2px;font-size:14px}dl div{display:flex;justify-cont
 .rpic.s-ok{background:var(--okbg);color:var(--ok)}.rpic.s-bad{background:var(--badbg);color:var(--bad)}.rpic.s-off{background:var(--bg);color:var(--mute)}
 .facts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}.facts>*{flex:1 1 200px}
 .links{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.lk{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:center}.lk .mono{font-size:13px;color:var(--mute)}.lk input{font-size:13px;padding:8px 10px;color:var(--mute)}
-.savebar{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--btn);color:var(--btnk);padding:8px 8px 8px 16px;border-radius:14px;margin-top:18px;z-index:4}.savebar[hidden]{display:none}#bprest[hidden],#bprestw[hidden]{display:none!important}.savebar .pri{background:var(--acc);border-color:var(--acc);color:#04203f}
+.savebar{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--btn);color:var(--btnk);padding:8px 8px 8px 16px;border-radius:14px;margin-top:18px;z-index:4}.savebar[hidden]{display:none}.fgdl{margin:12px 0 0;text-align:left;display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-height:46vh;overflow-y:auto}.fgdl div{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:7px 10px;border-top:1px solid var(--line);font-size:14px}.fgdl div:first-child{border-top:0}.fgdl dt{color:var(--mute)}.fgdl dd{margin:0;word-break:break-word}#bprest[hidden],#bprestw[hidden]{display:none!important}.savebar .pri{background:var(--acc);border-color:var(--acc);color:#04203f}
 .fbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px}.fbox svg{display:block;width:100%;min-width:460px;height:auto}.swipe{display:none}@media(max-width:520px){.swipe{display:block;margin:-4px 0 6px}}
 .fl text{font-family:Geist,system-ui,sans-serif;font-size:14px;fill:var(--ink)}.fl .t{font-weight:600}.fl .s{font-size:12px;fill:var(--mute)}.fl rect{stroke-width:.8}
 .fl .en rect,.lq.en{fill:light-dark(#eeedfe,#26215c);stroke:light-dark(#534ab7,#afa9ec);background:light-dark(#eeedfe,#26215c);border-color:light-dark(#534ab7,#afa9ec)}.fl .en text{fill:light-dark(#3c3489,#cecbf6)}
@@ -856,13 +856,13 @@ function rFicha(arg){
   else if(e.k==='rev')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Revisar y dar OK</button>`;
   else if(p&&p.estado==='incidencia')acc=`<button class="pri" data-a="rev" data-p="${esc(p.id)}">Ver incidencia</button>`;
   else if(p)acc=`<a class="btn pri" href="#devolver-${C}">Recibir devolución</a>`;
-  const ps=Object.values(S.pre).filter(x=>x.maquina===m.code).sort((a,b)=>b.creado-a.creado);
+  const ps=Object.values(S.pre).filter(x=>x.maquina===m.code).sort((a,b)=>b.creado-a.creado),nuevo=borr(m)&&!p;
   return `<div class="head phead">${back}<h1>${esc(m.nombre)}</h1></div>
   <div class="mcode"><span>Código de la máquina</span><b class="mono">${C}</b><button data-a="copiar" data-l="${C}">Copiar</button><small>Se escribe en "Escanear" para prestar, recibir o revisar este equipo.</small></div>
-  <section class="mcard eqbox eqtop"><section class="ret"><div class="rpic s-${e.c}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}</div>
+  ${nuevo?'':`<section class="mcard eqbox eqtop"><section class="ret"><div class="rpic s-${e.c}">${f?`<img src="${esc(f)}" alt="Foto de ${esc(m.nombre)}">`:'<svg aria-hidden="true"><use href="#maq"/></svg>'}</div>
   <dl class="rdl"><div><dt>Identificador</dt><dd class="mono">${C}</dd></div><div><dt>Estado</dt><dd><span class="tag ${e.c==='off'?'':e.c}">${e.t}</span></dd></div>
   ${p?`<div><dt>Cliente</dt><dd>${esc(p.cliente)}</dd></div><div><dt>Día entregado</dt><dd>${fFA(p.entrega)}</dd></div><div><dt>Devolución</dt><dd>${fFA(p.devolucion)}</dd></div>`:`<div><dt>Día entregado</dt><dd>—</dd></div><div><dt>Devolución</dt><dd>—</dd></div>`}</dl></section>
-  ${acc?`<div class="facts">${acc}</div>`:''}</section>
+  ${acc?`<div class="facts">${acc}</div>`:''}</section>`}
   <section class="mcard eqbox"><h2 class="h2" style="margin-top:0">Fotos de registro</h2><p class="hint">Una foto de referencia de la máquina y de cada cable con su etiqueta ya pegada, más una foto general de los 6 cables juntos.</p>
   <div class="fotos">${bloqueFotos()}</div></section>
   <section class="mcard eqbox">
@@ -875,7 +875,7 @@ function rFicha(arg){
   <button data-a="etq" data-c="${C}" style="margin-top:6px">Ver e imprimir etiquetas QR</button></section>
   <section class="mcard eqbox"><h2 class="h2" style="margin-top:0">Historial</h2>${ps.length?'<div class="list">'+ps.map(x=>`<button class="li" data-a="rev" data-p="${esc(x.id)}"><span class="d ${rcol(x)}"></span><span><b>${esc(x.cliente)}</b><small>${fFA(x.entrega)} → ${fFA(x.devolucion)}</small></span><span class="tag ${rcol(x)}" style="margin-left:auto">${resultado(x)}</span></button>`).join('')+'</div>':'<p class="hint">Todavía no se ha prestado.</p>'}
   ${!activo(m.code)&&!m.baja?`<button class="gh" data-a="baja" data-c="${C}" style="margin-top:18px">Dar de baja este equipo</button>`:''}</section>
-  <div class="savebar" id="savebar" ${D.dirty?'':'hidden'}><span>Cambios sin guardar</span><button class="pri" data-a="gdatos">Guardar datos</button></div>`;
+  ${nuevo?`<div class="savebar" id="fbar"><span>Ficha nueva sin guardar</span><button class="pri" data-a="fguardar" data-c="${C}">Guardar ficha</button></div>`:`<div class="savebar" id="savebar" ${D.dirty?'':'hidden'}><span>Cambios sin guardar</span><button class="pri" data-a="gdatos">Guardar datos</button></div>`}`;
 }
 async function guardarRef(it){const m=S.maq[SS.code];if(!m)return;const o={...m,ref:{...(m.ref||{}),[it.code]:it.foto}};if(it.code===m.code&&!activo(m.code))o.foto=it.foto.url;await put('maquinas',m.code,o)}
 
@@ -1528,8 +1528,11 @@ document.addEventListener('click',async e=>{
     popSeg('gdq',`${AVIC}<p>¿Deseas guardar los datos del equipo?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(nom)}</p><small>Los cambios quedarán en la ficha y podrás prestar el equipo.</small><div class="shf" style="margin-top:14px"><button data-a="segno">Cancelar</button><button class="pri" data-a="gdatosok">Guardar</button></div>`);break}
   case 'fguardar':{const m=S.maq[c];if(!m)break;const d=S.dr&&S.dr.code===c?S.dr:null,nom=((d?d.v.nombre:m.nombre)||'').trim();
     if(!nom){const fe=$('#ferr');if(fe)fe.textContent='El equipo necesita un nombre.';const i=document.querySelector('[data-fd=nombre]');if(i)i.focus();break}
-    if(!fichaOk(m)){toast('Faltan fotos de registro');break}if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-    const q=popSeg('fgq',`${AVIC}<p>¿Deseas guardar la ficha del equipo?</p><p class="pbmail"><span class="mono">${esc(m.code)}</span> · ${esc(nom)}</p><small>Se guardan los datos y las fotos de registro, y el equipo quedará disponible para prestar.</small><div class="shf" style="margin-top:14px"><button data-a="segno">Cancelar</button><button class="pri" data-a="fguardarok">Guardar</button></div>`);q.dataset.c=c;break}
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const fits=fotoItems(m),falta=fits.filter(x=>!(m.ref&&m.ref[x.code]));
+    if(falta.length){popSeg('fgq',`${AVIC}<p>${falta.length===1?'Falta':'Faltan'} ${pl(falta.length,'foto','fotos')} de registro</p><small>Antes de guardar la ficha saca: ${falta.map(x=>esc(x.nombre)).join(', ')}.</small><div class="shf" style="margin-top:14px"><button class="pri" data-a="segno">Entendido</button></div>`);break}
+    const v=k=>((d?d.v[k]:(m.datos||{})[k])||'').trim(),cabs=(m.cables||[]).map((cb,k)=>{const x=d&&d.c[cb.code]||{};return (x.nombre??cb.nombre??'').trim()||('Cable '+(k+1))});
+    const fila=(l,x)=>`<div><dt>${l}</dt><dd>${x?esc(x):'<span style="color:var(--mute)">—</span>'}</dd></div>`;
+    const q=popSeg('fgq',`${AVIC}<p>¿Deseas guardar la ficha del equipo?</p><small>Revisa los datos antes de confirmar.</small><dl class="fgdl">${fila('Código',m.code)}${fila('Nombre',nom)}${fila('Marca',v('marca'))}${fila('Modelo',v('modelo'))}${fila('N° de serie',v('serie'))}${fila('Ubicación',v('ubicacion'))}${fila('Notas',v('notas'))}${fila('Cables',cabs.join(', '))}${fila('Fotos',fits.length+' de '+fits.length)}</dl><div class="shf" style="margin-top:14px"><button data-a="segno">Cancelar</button><button class="pri" data-a="fguardarok">Confirmar</button></div>`);q.dataset.c=c;break}
   case 'fguardarok':{const q=$('#fgq');const c2=q&&q.dataset.c;if(q)q.remove();const m=S.maq[c2];if(!m)break;const d=S.dr&&S.dr.code===c2?S.dr:null;let o={...m,datos:{...(m.datos||{}),borrador:false}};
     if(d){const tx=k=>(d.v[k]||'').trim();o.nombre=tx('nombre')||m.nombre;o.datos={...o.datos,marca:tx('marca'),modelo:tx('modelo'),serie:tx('serie'),ubicacion:tx('ubicacion'),notas:tx('notas'),politicas:tx('politicas')};
       o.cables=(m.cables||[]).map((cb,k)=>{const x=d.c[cb.code]||{};return{...cb,nombre:(x.nombre??cb.nombre??'').trim()||('Cable '+(k+1)),desc:(x.desc??cb.desc??'').trim()}})}
